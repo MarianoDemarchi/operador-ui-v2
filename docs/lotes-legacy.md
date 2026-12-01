@@ -44,7 +44,7 @@ La resta de tres horas es el comportamiento actual, no una conversión universal
 
 `CrearLotePayload` declara `archiv: File[]`, mientras la lista y el flujo real trabajan con nombres `string[]` y estado `any[]`. Tener en cuenta esta discrepancia al tipar el formulario; no asumir que se envían bytes de archivos.
 
-`useCreateLoteLegacy` y `useCreateLoteLegacyMuestra` construyen el multipart con `file=JSON.stringify(payload)` y usan feedback «crear». Ambas mutaciones invalidan `["lotes-legacy"]` al completar.
+`useCreateLoteLegacy` y `useCreateLoteLegacyMuestra` construyen el multipart con `file=JSON.stringify(payload)`. El lote usa feedback «crear» e invalida `["lotes-legacy"]` al completar. La muestra usa feedback «muestra» («Enviando muestra») y no invalida la lista: no crea un lote y una recarga no debe afectar el drawer abierto mientras el operador espera los correos de muestra. `useLegacyFiles` no recarga `["legacy-files"]` al volver a la ventana (`refetchOnWindowFocus: false`), para que volver del correo no cambie los archivos ni invalide la muestra.
 
 ## Validación y cierre
 

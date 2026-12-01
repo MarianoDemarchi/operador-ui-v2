@@ -7,6 +7,7 @@ type ActionType =
   | "sumarizar"
   | "listar"
   | "crear"
+  | "muestra"
   | "actualizar"
   | "reenvio"
   | "control"
@@ -23,6 +24,7 @@ const labels: Record<ActionType, string> = {
   listar: "Listando lotes",
   actualizar: "Actualizando datos",
   crear: "Creando Lote",
+  muestra: "Enviando muestra",
   reenvio: "Generando Reenvio",
   control: "Generando archivo de control",
   enviarTelegram: "Enviando Telegram",

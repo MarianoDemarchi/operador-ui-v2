@@ -25,19 +25,16 @@ export const useCreateLoteLegacy = () => {
     onError: () => actionFeedback.error("crear"),
   });
 };
-export const useCreateLoteLegacyMuestra = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
+// La muestra no crea un lote: no recarga la lista para no afectar el drawer
+// abierto mientras el operador espera los correos de muestra.
+export const useCreateLoteLegacyMuestra = () =>
+  useMutation({
     mutationFn: (payload: CrearLotePayload) =>
       LotesLegacyApi.crearMuestra(buildFormData(payload)),
 
-    onMutate: () => actionFeedback.loading("crear"),
+    onMutate: () => actionFeedback.loading("muestra"),
 
-    onSuccess: () => {
-      actionFeedback.success("crear");
-      queryClient.invalidateQueries({ queryKey: ["lotes-legacy"] });
-    },
+    onSuccess: () => actionFeedback.success("muestra"),
 
-    onError: () => actionFeedback.error("crear"),
+    onError: () => actionFeedback.error("muestra"),
   });
-};

@@ -11,4 +11,7 @@ export const useLegacyFiles = () =>
       return resp.data;
     },
     enabled: true,
+    // Al volver del correo no se recargan los archivos: cambiarlos invalidaría
+    // la muestra enviada y bloquearía el envío del lote.
+    refetchOnWindowFocus: false,
   });
