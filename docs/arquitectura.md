@@ -21,7 +21,7 @@
 | `/lotesV2` | `features/lotes` | Listado de lotes V2 y archivos |
 | `/tareas` | `features/tareas` | Listar tareas y generar reenvíos |
 | `/servicios/gestion` | `features/servicios` | Seleccionar cliente/base y activar o desactivar servicios |
-| `/generacionPapel` | `features/gestion-impresion` | Emisiones, cabeceras, porciones, informes, email, Telegram y movimiento de archivos |
+| `/generacionPapel` | `features/gestion-impresion` | Emisiones, cabeceras, porciones, informes (incluido el [informe de rebotes](informes.md)), email, Telegram y movimiento de archivos |
 | `/portales` | `features/portales` | Accesos a portales externos |
 | `/monitoreo` | `features/monitoreo` | Anomalías de lotes y dashboards embebidos |
 

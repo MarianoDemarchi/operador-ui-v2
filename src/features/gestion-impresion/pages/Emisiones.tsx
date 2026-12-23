@@ -13,6 +13,7 @@ import type { Porcion } from "../models/porciones-.model";
 import { EmisionDrawerDetalle } from "../components/EmisionDrawerDetalle";
 import { EmisionDrawerTelegram } from "../components/EmisionDrawerTelegram";
 import { EmisionDrawerInforme } from "../components/EmisionDrawerInforme";
+import { EmisionDrawerInformeRebotes } from "../components/EmisionDrawerInformeRebotes";
 
 export const ListaEmisionesPapel = () => {
   const { data = [], isLoading, isFetching, refetch } = useEmisionesQuery();
@@ -21,6 +22,8 @@ export const ListaEmisionesPapel = () => {
   const [openDetalleDrawer, setOpenDetalleDrawer] = useState(false);
   const [openTelegramDrawer, setOpenTelegramDrawer] = useState(false);
   const [openInformeDrawer, setOpenInformeDrawer] = useState(false);
+  const [openInformeRebotesDrawer, setOpenInformeRebotesDrawer] =
+    useState(false);
 
   const [dataPorciones, setDataPorciones] = useState<Porcion[]>([]);
 
@@ -75,6 +78,7 @@ export const ListaEmisionesPapel = () => {
               setOpenDetalleDrawer={setOpenDetalleDrawer}
               setOpenTelegramDrawer={setOpenTelegramDrawer}
               setOpenInformeDrawer={setOpenInformeDrawer}
+              setOpenInformeRebotesDrawer={setOpenInformeRebotesDrawer}
               onEliminar={() =>
                 selected &&
                 actions.eliminar.mutate(selected, {
@@ -128,6 +132,10 @@ export const ListaEmisionesPapel = () => {
               open={openInformeDrawer}
               onClose={() => setOpenInformeDrawer(false)}
             ></EmisionDrawerInforme>
+            <EmisionDrawerInformeRebotes
+              open={openInformeRebotesDrawer}
+              onClose={() => setOpenInformeRebotesDrawer(false)}
+            />
           </Col>
         </Row>
       )}
