@@ -20,6 +20,8 @@ export const useCreateLoteLegacy = () => {
     onSuccess: () => {
       actionFeedback.success("crear");
       queryClient.invalidateQueries({ queryKey: ["lotes-legacy"] });
+      // «Crear lote» se usa desde Envíos V2: refrescar también su listado.
+      queryClient.invalidateQueries({ queryKey: ["lotes"] });
     },
 
     onError: () => actionFeedback.error("crear"),

@@ -14,7 +14,9 @@ type ActionType =
   | "enviarTelegram"
   | "movimiento"
   | "validar"
-  | "informe";
+  | "informe"
+  | "informeDescarga"
+  | "informeMail";
 
 const labels: Record<ActionType, string> = {
   enviar: "Enviando lote",
@@ -31,6 +33,8 @@ const labels: Record<ActionType, string> = {
   movimiento: "Subiendo Archivos",
   validar: "Validar Porciones",
   informe: "Enviar informe",
+  informeDescarga: "Generando informe",
+  informeMail: "Enviando informe por mail",
 };
 
 export const actionFeedback = {

@@ -17,11 +17,11 @@
 
 | Ruta | Módulo | Responsabilidad |
 | --- | --- | --- |
-| `/lotes` | `features/lotes-legacy` | Crear lotes normales/muestra, ver archivos y ejecutar acciones de envíos digitales |
-| `/lotesV2` | `features/lotes` | Listado de lotes V2 y archivos |
+| `/lotes` | `features/lotes-legacy` | Oculta del menú; accesible solo por URL. Crear lotes normales/muestra, ver archivos y ejecutar acciones de envíos digitales (Enviar, Eliminar, Control, Sumarizar) |
+| `/lotesV2` | `features/lotes` | Opción «Envios» del menú. Listado de lotes V2 y archivos; «Crear lote» y «Cargar» reutilizan los drawers de `features/lotes-legacy` |
 | `/tareas` | `features/tareas` | Listar tareas y generar reenvíos |
 | `/servicios/gestion` | `features/servicios` | Seleccionar cliente/base y activar o desactivar servicios |
-| `/generacionPapel` | `features/gestion-impresion` | Emisiones, cabeceras, porciones, informes, email, Telegram y movimiento de archivos |
+| `/generacionPapel` | `features/gestion-impresion` | Emisiones, cabeceras, porciones, informes (incluido el [informe de rebotes](informes.md)), email, Telegram y movimiento de archivos |
 | `/portales` | `features/portales` | Accesos a portales externos |
 | `/monitoreo` | `features/monitoreo` | Anomalías de lotes y dashboards embebidos |
 

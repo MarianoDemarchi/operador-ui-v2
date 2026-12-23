@@ -73,7 +73,7 @@ export const EmisionActions: React.FC<Props> = ({
     } catch {}
   };
   return (
-    <div style={{ width: 200 }}>
+    <div style={{ width: "100%" }}>
       <Space direction="vertical" style={{ width: "100%" }}>
         <Button
           block

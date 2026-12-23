@@ -1,25 +1,13 @@
 import type { AppMenuItem } from "./menu.model";
 
 export const sidebarItems: AppMenuItem[] = [
+  // «Envios Legacy» (/lotes) queda oculto: crear y cargar lotes se hace
+  // desde Envíos V2. La ruta sigue existiendo para acceso directo.
   {
     id: 1,
     label: "Envios",
-    direction: "/sswww",
+    direction: "/lotesV2",
     icon: "lotes",
-    children: [
-      {
-        id: 21,
-        label: "Envios Legacy",
-        direction: "/lotes",
-        icon: "lotes",
-      },
-      {
-        id: 22,
-        label: "Envios V2",
-        direction: "/lotesV2",
-        icon: "lotes",
-      },
-    ],
   },
   {
     id: 2,

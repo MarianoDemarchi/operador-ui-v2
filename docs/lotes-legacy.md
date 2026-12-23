@@ -2,7 +2,9 @@
 
 ## Puntos de entrada
 
-La ruta `/lotes` carga `features/lotes-legacy/pages/LotesLegacy.tsx`. La página combina el listado (`useLotesQuery`), selección (`useLotesSelection`), mutaciones (`useLotesLegacyActions`) y botones (`LotesLegacyActions`).
+«Crear lote» y «Cargar» están en Envíos V2 (`/lotesV2`, `features/lotes/pages/Lotes.tsx`), la única opción «Envios» del menú. Reutilizan `LotesLegacyCrear` y `LotesLegacyUpload` sin duplicar formularios; los drawers se montan fuera del estado de la lista, así un error o una recarga del listado no los cierra. Crear un lote invalida `["lotes-legacy"]` y `["lotes"]`.
+
+La ruta `/lotes` sigue disponible pero oculta del menú: solo se accede por URL y conserva todas sus acciones, incluidas Enviar, Eliminar, Control y Sumarizar, que no están en V2. La ruta carga `features/lotes-legacy/pages/LotesLegacy.tsx`. La página combina el listado (`useLotesQuery`), selección (`useLotesSelection`), mutaciones (`useLotesLegacyActions`) y botones (`LotesLegacyActions`).
 
 «Crear lote» abre un único drawer `LotesLegacyCrear` con `LoteForm` en `LotesLegacyCrearFormulario.tsx`. Dentro del formulario, «Crear / enviar lote» y «Enviar muestra» comparten campos, validación y archivos; cada botón elige su endpoint de creación. No hay un drawer independiente de muestras. «Enviar muestra» solo aparece al seleccionar la organización con código `ACSA` y un servicio. El envío comprueba también esa condición antes de llamar al endpoint.
 
@@ -44,7 +46,7 @@ La resta de tres horas es el comportamiento actual, no una conversión universal
 
 `CrearLotePayload` declara `archiv: File[]`, mientras la lista y el flujo real trabajan con nombres `string[]` y estado `any[]`. Tener en cuenta esta discrepancia al tipar el formulario; no asumir que se envían bytes de archivos.
 
-`useCreateLoteLegacy` y `useCreateLoteLegacyMuestra` construyen el multipart con `file=JSON.stringify(payload)`. El lote usa feedback «crear» e invalida `["lotes-legacy"]` al completar. La muestra usa feedback «muestra» («Enviando muestra») y no invalida la lista: no crea un lote y una recarga no debe afectar el drawer abierto mientras el operador espera los correos de muestra. `useLegacyFiles` no recarga `["legacy-files"]` al volver a la ventana (`refetchOnWindowFocus: false`), para que volver del correo no cambie los archivos ni invalide la muestra.
+`useCreateLoteLegacy` y `useCreateLoteLegacyMuestra` construyen el multipart con `file=JSON.stringify(payload)`. El lote usa feedback «crear» e invalida `["lotes-legacy"]` y `["lotes"]` al completar. La muestra usa feedback «muestra» («Enviando muestra») y no invalida la lista: no crea un lote y una recarga no debe afectar el drawer abierto mientras el operador espera los correos de muestra. `useLegacyFiles` no recarga `["legacy-files"]` al volver a la ventana (`refetchOnWindowFocus: false`), para que volver del correo no cambie los archivos ni invalide la muestra.
 
 ## Validación y cierre
 
