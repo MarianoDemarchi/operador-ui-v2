@@ -7,7 +7,6 @@ import {
   WhatsAppOutlined,
   FormOutlined,
   FileAddOutlined,
-  FileTextOutlined,
 } from "@ant-design/icons";
 import { useState } from "react";
 
@@ -19,7 +18,6 @@ interface Props {
   setOpenDetalleDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   setOpenTelegramDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   setOpenInformeDrawer: React.Dispatch<React.SetStateAction<boolean>>;
-  setOpenInformeRebotesDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   loadingMovimiento: boolean;
   onEliminar(): void;
   onMovimiento(): void;
@@ -41,7 +39,6 @@ export const EmisionActions: React.FC<Props> = ({
   setOpenDetalleDrawer,
   setOpenTelegramDrawer,
   setOpenInformeDrawer,
-  setOpenInformeRebotesDrawer,
   onEliminar,
   onMovimiento,
   loadingMovimiento,
@@ -76,7 +73,7 @@ export const EmisionActions: React.FC<Props> = ({
     } catch {}
   };
   return (
-    <div style={{ width: 200 }}>
+    <div style={{ width: "100%" }}>
       <Space direction="vertical" style={{ width: "100%" }}>
         <Button
           block
@@ -143,15 +140,6 @@ export const EmisionActions: React.FC<Props> = ({
           //      disabled={!canSumarizar}
         >
           Informe
-        </Button>
-        <Button
-          style={{ justifyContent: "flex-start" }}
-          block
-          type="primary"
-          icon={<FileTextOutlined />}
-          onClick={() => setOpenInformeRebotesDrawer(true)}
-        >
-          Informe rebotes
         </Button>
         <Button
           style={{ justifyContent: "flex-start" }}

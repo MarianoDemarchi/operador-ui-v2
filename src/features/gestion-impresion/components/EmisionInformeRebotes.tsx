@@ -2,7 +2,6 @@ import {
   Alert,
   Button,
   DatePicker,
-  Drawer,
   Form,
   Select,
   Space,
@@ -16,8 +15,7 @@ import { useInformeRebotes } from "../hooks/useInformeRebotes";
 import type { DistribuidoraRebotes } from "../models/informe-rebotes.model";
 
 interface Props {
-  open: boolean;
-  onClose: () => void;
+  onCancel: () => void;
 }
 
 interface Valores {
@@ -42,7 +40,7 @@ const descargarArchivo = (url: string, nombre: string) => {
   a.remove();
 };
 
-export const EmisionDrawerInformeRebotes: React.FC<Props> = ({ open, onClose }) => {
+export const EmisionInformeRebotes: React.FC<Props> = ({ onCancel }) => {
   const [form] = Form.useForm<Valores>();
   const { descargar, enviarMail } = useInformeRebotes();
   const [resultado, setResultado] = useState<Resultado | null>(null);
@@ -92,18 +90,11 @@ export const EmisionDrawerInformeRebotes: React.FC<Props> = ({ open, onClose }) 
   const cerrar = () => {
     form.resetFields();
     setResultado(null);
-    onClose();
+    onCancel();
   };
 
   return (
-    <Drawer
-      title="Informe de rebotes"
-      open={open}
-      onClose={cerrar}
-      width={720}
-      maskClosable={false}
-      mask={{ blur: false }}
-    >
+    <>
       <Typography.Paragraph type="secondary">
         Facturas no impresas del servicio FAC, agrupadas por fecha de emisión,
         distribuidora y correo postal. Descargá el CSV o envialo adjunto por mail.
@@ -233,6 +224,6 @@ export const EmisionDrawerInformeRebotes: React.FC<Props> = ({ open, onClose }) 
           Descargar CSV
         </Button>
       </Space>
-    </Drawer>
+    </>
   );
 };

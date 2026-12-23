@@ -13,7 +13,6 @@ import type { Porcion } from "../models/porciones-.model";
 import { EmisionDrawerDetalle } from "../components/EmisionDrawerDetalle";
 import { EmisionDrawerTelegram } from "../components/EmisionDrawerTelegram";
 import { EmisionDrawerInforme } from "../components/EmisionDrawerInforme";
-import { EmisionDrawerInformeRebotes } from "../components/EmisionDrawerInformeRebotes";
 
 export const ListaEmisionesPapel = () => {
   const { data = [], isLoading, isFetching, refetch } = useEmisionesQuery();
@@ -22,8 +21,6 @@ export const ListaEmisionesPapel = () => {
   const [openDetalleDrawer, setOpenDetalleDrawer] = useState(false);
   const [openTelegramDrawer, setOpenTelegramDrawer] = useState(false);
   const [openInformeDrawer, setOpenInformeDrawer] = useState(false);
-  const [openInformeRebotesDrawer, setOpenInformeRebotesDrawer] =
-    useState(false);
 
   const [dataPorciones, setDataPorciones] = useState<Porcion[]>([]);
 
@@ -48,10 +45,10 @@ export const ListaEmisionesPapel = () => {
         <Skeleton></Skeleton>
       ) : (
         <Row gutter={[16, 16]}>
-          <Col
-            xs={24} // móvil: ocupa toda la fila
-            md={22} // tablet/desktop: 2/3 del ancho
-          >
+          {/* La tabla toma el ancho libre; las acciones tienen ancho propio
+              para que los textos de los botones se lean completos. En
+              pantallas angostas las acciones pasan debajo de la tabla. */}
+          <Col flex="1 1 600px" style={{ minWidth: 0 }}>
             <EmisionesTable
               isLoading={isLoading}
               isFetching={isFetching}
@@ -64,8 +61,7 @@ export const ListaEmisionesPapel = () => {
             />
           </Col>
           <Col
-            xs={24} // móvil: ocupa toda la fila (debajo de la tabla)
-            md={1} // desktop: 1/3 del ancho
+            flex="0 0 220px"
             style={{
               display: "flex",
               justifyContent: "flex-start",
@@ -78,7 +74,6 @@ export const ListaEmisionesPapel = () => {
               setOpenDetalleDrawer={setOpenDetalleDrawer}
               setOpenTelegramDrawer={setOpenTelegramDrawer}
               setOpenInformeDrawer={setOpenInformeDrawer}
-              setOpenInformeRebotesDrawer={setOpenInformeRebotesDrawer}
               onEliminar={() =>
                 selected &&
                 actions.eliminar.mutate(selected, {
@@ -132,10 +127,6 @@ export const ListaEmisionesPapel = () => {
               open={openInformeDrawer}
               onClose={() => setOpenInformeDrawer(false)}
             ></EmisionDrawerInforme>
-            <EmisionDrawerInformeRebotes
-              open={openInformeRebotesDrawer}
-              onClose={() => setOpenInformeRebotesDrawer(false)}
-            />
           </Col>
         </Row>
       )}

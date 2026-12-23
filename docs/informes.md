@@ -2,8 +2,18 @@
 
 Historia: MAN-1075.
 
-«Informe rebotes», en las acciones de Generación Papel (`/generacionPapel`), abre
-`EmisionDrawerInformeRebotes`. El informe lista las facturas no impresas del
+«Informe», en las acciones de Generación Papel (`/generacionPapel`), abre
+`EmisionDrawerInforme`. Primero se elige el **tipo de informe** y debajo aparece su
+formulario: «Seguimiento» (`EmisionInforme`, el envío existente) o «Rebotes de
+facturas» (`EmisionInformeRebotes`). Al cerrar el drawer vuelve a Seguimiento.
+
+Los dos formularios comparten estructura: texto explicativo, campos a todo el ancho,
+botones abajo a la derecha («Cerrar» y la acción principal), aviso verde con el
+resultado y el drawer abierto después de cada envío. Seguimiento pide fecha de
+emisión y distribuidora (Centro `CTR` / Cuyo `CUY`, obligatoria) y llama sin cambios
+a `GET /impresionesecofrontprod/informes` con `informe=seguimiento`.
+
+El informe de rebotes lista las facturas no impresas del
 servicio `FAC` (`facturas_noimp`), agrupadas por fecha de emisión, distribuidora y
 correo postal (`EMA` para Centro con convenio S/N; `MailEX` en el resto).
 
@@ -13,7 +23,7 @@ comparte la ruta `POST /operadorp/porciones` y atiende el informe cuando el pedi
 trae `informe: "rebotes"`. Ver su README para la query, la configuración y los
 permisos.
 
-## Pantalla
+## Pantalla (Rebotes de facturas)
 
 - Filtros: rango de fechas de emisión (obligatorio, hasta un año) y distribuidora
   (Todas, Centro o Cuyo).
@@ -23,6 +33,8 @@ permisos.
   Enter, coma, punto y coma o espacio). El CSV llega adjunto.
 - El drawer queda abierto después de cada acción para descargar y enviar con los
   mismos filtros. Cambiar un filtro oculta el resultado anterior.
+- La columna de acciones de la página tiene ancho propio (220 px) para que los
+  textos de los botones se lean completos; en pantallas angostas pasa debajo de la tabla.
 
 ## Contrato
 
