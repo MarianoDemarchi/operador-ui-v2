@@ -7,9 +7,11 @@ Historia: MAN-1075.
 servicio `FAC` (`facturas_noimp`), agrupadas por fecha de emisión, distribuidora y
 correo postal (`EMA` para Centro con convenio S/N; `MailEX` en el resto).
 
-El backend es la Lambda `operador-informe-rebotes`
-(`Backend/operador-informe-rebotes`, ver su README para la query, la configuración
-y el despliegue).
+El backend es la Lambda de porciones (`docs-update-porciones`, código en
+`Backend/operador-prod-update-porciones`, módulo `src/helpers/informe_rebotes.py`):
+comparte la ruta `POST /operadorp/porciones` y atiende el informe cuando el pedido
+trae `informe: "rebotes"`. Ver su README para la query, la configuración y los
+permisos.
 
 ## Pantalla
 
@@ -25,16 +27,21 @@ y el despliegue).
 ## Contrato
 
 `InformesApi` (`src/api/informes.api.ts`) usa `client` (Bearer `auth_token`) y hace
-`POST` a `VITE_INFORME_REBOTES_PATH` o, si no está definida, a
-`/operador-api/informes/rebotes`. **La ruta definitiva en API Gateway está pendiente.**
+`POST /operadorp/porciones`:
 
 ```json
-{ "accion": "descargar", "fecha_desde": "2026-10-01", "fecha_hasta": "2026-12-31",
-  "distribuidora": "CENTRO", "destinatarios": ["persona@doxer.com.ar"] }
+{ "informe": "rebotes", "accion": "descargar", "fecha_desde": "2026-10-01",
+  "fecha_hasta": "2026-12-31", "distribuidora": "CENTRO",
+  "destinatarios": ["persona@doxer.com.ar"] }
 ```
 
 - `distribuidora`: `CENTRO`, `CUYO` o `null` (todas).
 - `destinatarios`: solo con `accion: "email"`.
+
+La integración de API Gateway es **no proxy**, igual que la carga de porciones: HTTP
+responde 200 y el estado real llega en `{ statusCode, body }`, con `body` como string
+JSON. `InformesApi` parsea `body` y, si `statusCode` no es 200, lanza `InformeError`.
+
 - 200 descargar: `{url, nombre_archivo, expira_en_segundos, filas, total_rebotes}`.
 - 200 email: `{enviado, destinatarios, nombre_archivo, filas, total_rebotes}`.
 - 400: `{message}` con el motivo; `useInformeRebotes` lo muestra en el aviso de error.
@@ -45,7 +52,7 @@ Tipos en `features/gestion-impresion/models/informe-rebotes.model.ts`; mutacione
 
 ## Comprobación manual
 
-Requiere la Lambda desplegada en DESA y la ruta configurada:
+Requiere la Lambda de porciones desplegada con el módulo del informe:
 
 1. Descargar con un rango que tenga rebotes: el CSV abre en Excel con tildes y
    columnas separadas.

@@ -1,6 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { isAxiosError } from "axios";
-import { InformesApi } from "../../../api/informes.api";
+import { InformeError, InformesApi } from "../../../api/informes.api";
 import { actionFeedback } from "../../feedback/ActionFeedback";
 import type { InformeRebotesPedido } from "../models/informe-rebotes.model";
 
@@ -8,14 +7,14 @@ type Pedido = Omit<InformeRebotesPedido, "accion">;
 
 // La Lambda responde 400 con un motivo en español; se muestra tal cual.
 const mensajeServidor = (error: unknown) =>
-  isAxiosError(error) && error.response?.status === 400
-    ? (error.response.data as { message?: string })?.message
+  error instanceof InformeError && error.status === 400
+    ? error.message
     : undefined;
 
 export const useInformeRebotes = () => {
   const descargar = useMutation({
-    mutationFn: async (pedido: Pedido) =>
-      (await InformesApi.rebotesDescargar(pedido)).data,
+    mutationFn: (pedido: Pedido) =>
+      InformesApi.rebotesDescargar(pedido),
     onMutate: () => actionFeedback.loading("informeDescarga"),
     onSuccess: () => actionFeedback.success("informeDescarga"),
     onError: (error) =>
@@ -23,8 +22,8 @@ export const useInformeRebotes = () => {
   });
 
   const enviarMail = useMutation({
-    mutationFn: async (pedido: Pedido) =>
-      (await InformesApi.rebotesEmail(pedido)).data,
+    mutationFn: (pedido: Pedido) =>
+      InformesApi.rebotesEmail(pedido),
     onMutate: () => actionFeedback.loading("informeMail"),
     onSuccess: () => actionFeedback.success("informeMail"),
     onError: (error) =>

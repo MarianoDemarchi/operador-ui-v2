@@ -35,7 +35,7 @@ Las rutas y métodos siguientes proceden del frontend. Los query params se resum
 | `emisiones-papel.ts` | `client` | GET `/impresionesecoprod/lotes?estado=creados`, `/operadorp/cabeceras`; DELETE `/impresionesecofrontprod/delete`; POST `/operadorp/porciones` |
 | `emisiones-papel.ts` | `client` | GET `/impresionesecoprod/impoperativos`, `/impresionesecofrontprod/informes`, `/impresionesecoprod/telegram` |
 | `emisiones-papel.ts` | `client3` | GET `/ListarArchivosPapel/{distribuidora}/{servicio}`; POST `/CrearLotePapel/{servicio}`, `/MovimientoEmision`, `/CancelaLote` |
-| `informes.api.ts` | `client` | POST `VITE_INFORME_REBOTES_PATH` (por defecto `/operador-api/informes/rebotes`, ruta a confirmar) con `accion` `descargar` o `email`. Ver [Informe de rebotes](informes.md) |
+| `informes.api.ts` | `client` | POST `/operadorp/porciones` con `informe: "rebotes"` y `accion` `descargar` o `email`; respuesta no proxy (`{statusCode, body}`). Ver [Informe de rebotes](informes.md) |
 
 Algunas solicitudes GET disparan acciones de negocio (control, sumarización, email, informes o Telegram). No asumir que una operación es inocua por usar GET.
 

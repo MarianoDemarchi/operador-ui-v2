@@ -1,4 +1,4 @@
-// Contrato de la Lambda operador-informe-rebotes (ver docs/informes.md).
+// Contrato del informe de rebotes en la Lambda de porciones (ver docs/informes.md).
 export type DistribuidoraRebotes = "CENTRO" | "CUYO";
 
 export interface InformeRebotesPedido {
