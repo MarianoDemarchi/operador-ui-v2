@@ -115,8 +115,8 @@ export const EmisionInformeLdc: React.FC<Props> = ({ onCancel }) => {
     <>
       <Typography.Paragraph type="secondary">
         Hojas LDC, carátulas y facturas no impresas del centro de impresión,
-        por fecha de emisión, distribuidora y servicio, con los totales del
-        período. Descargá el CSV o envialo adjunto por mail.
+        por distribuidora y servicio en el período elegido, con los totales.
+        Descargá el CSV o envialo adjunto por mail.
       </Typography.Paragraph>
 
       <Form

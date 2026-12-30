@@ -65,8 +65,9 @@ Tipos en `features/gestion-impresion/models/informe-rebotes.model.ts`; mutacione
 ## Hojas LDC y carátulas
 
 Para sacar todos los meses el dato del centro de impresión sin correr la query a
-mano. Suma `ldc`, `caratula` y `facturas_noimp` de `t_porciones_generadas` por fecha
-de emisión, distribuidora y servicio, con una fila `Total` al final del CSV. Módulo
+mano. Suma `ldc`, `caratula` y `facturas_noimp` de `t_porciones_generadas` por distribuidora
+y servicio en todo el rango (sin discriminar por día), con el período en cada fila
+y una fila `Total` al final del CSV. Módulo
 `src/helpers/informe_ldc.py` de la misma Lambda; ver su README.
 
 - Filtros: rango de fechas (obligatorio, hasta un año), distribuidora (Todas, Centro,
