@@ -2,6 +2,7 @@ import { Drawer, Form, Select } from "antd";
 import { useState } from "react";
 import type { Emision } from "../models/emision.model";
 import { EmisionInforme } from "./EmisionInforme";
+import { EmisionInformeLdc } from "./EmisionInformeLdc";
 import { EmisionInformeRebotes } from "./EmisionInformeRebotes";
 
 interface Props {
@@ -10,11 +11,12 @@ interface Props {
   fila?: Emision | null;
 }
 
-type TipoInforme = "seguimiento" | "rebotes";
+type TipoInforme = "seguimiento" | "rebotes" | "ldc";
 
 const TIPOS: { value: TipoInforme; label: string }[] = [
   { value: "seguimiento", label: "Seguimiento" },
   { value: "rebotes", label: "Rebotes de facturas" },
+  { value: "ldc", label: "Hojas LDC y carátulas" },
 ];
 
 // «Informe» agrupa todos los informes: primero se elige el tipo y debajo
@@ -48,11 +50,13 @@ export const EmisionDrawerInforme: React.FC<Props> = ({ open, onClose }) => {
         </Form.Item>
       </Form>
 
-      {tipo === "seguimiento" ? (
+      {tipo === "seguimiento" && (
         <EmisionInforme key="seguimiento" onCancel={cerrar} />
-      ) : (
+      )}
+      {tipo === "rebotes" && (
         <EmisionInformeRebotes key="rebotes" onCancel={cerrar} />
       )}
+      {tipo === "ldc" && <EmisionInformeLdc key="ldc" onCancel={cerrar} />}
     </Drawer>
   );
 };
