@@ -11,12 +11,17 @@ import { EstadoTag } from "../../../shared/tabla/EstadoTag";
 import { loteEnCurso, tonoDeLote } from "../../../shared/tabla/estados";
 import {
   coincide,
-  formatoNumero,
-  formatoPorcentaje,
+  mostrarCantidad,
   opcionesDeFiltro,
+  ordenarCantidad,
+  porcentajeDe,
+  reboteAlto,
+  tasaDeRebote,
   tiempoDeFecha,
 } from "../../../shared/formato";
 import { paleta } from "../../../theme/theme.operador";
+import { ReboteCelda } from "../../../shared/tabla/ReboteCelda";
+import { AvisoRebote } from "../../../shared/tabla/AvisoRebote";
 
 const normalizeArchivos = (archivos?: string | Archivo[]): Archivo[] => {
   if (!archivos) return [];
@@ -29,8 +34,6 @@ const normalizeArchivos = (archivos?: string | Archivo[]): Archivo[] => {
     return [];
   }
 };
-
-const num = (v: unknown) => Number(v) || 0;
 
 export const LotesTable: React.FC<{ data: Lote[]; isFetching: boolean }> =
   React.memo(({ data, isFetching }) => {
@@ -80,8 +83,8 @@ export const LotesTable: React.FC<{ data: Lote[]; isFetching: boolean }> =
           align: "right",
           width: 100,
           className: "celda-numero",
-          sorter: (a, b) => num(a.mensajes) - num(b.mensajes),
-          render: (v) => formatoNumero(num(v)),
+          sorter: (a, b) => ordenarCantidad(a.mensajes, b.mensajes),
+          render: (v) => mostrarCantidad(v),
         },
         {
           title: "Entregados",
@@ -90,10 +93,10 @@ export const LotesTable: React.FC<{ data: Lote[]; isFetching: boolean }> =
           width: 136,
           className: "celda-numero",
           render: (v, l) => (
-            <span>
-              {formatoNumero(num(v))}{" "}
+            <span style={{ whiteSpace: "nowrap" }}>
+              {mostrarCantidad(v)}{" "}
               <span style={{ color: paleta.exito, fontWeight: 600, fontSize: 12 }}>
-                {formatoPorcentaje(num(v), num(l.mensajes))}
+                {porcentajeDe(v, l.mensajes)}
               </span>
             </span>
           ),
@@ -102,17 +105,15 @@ export const LotesTable: React.FC<{ data: Lote[]; isFetching: boolean }> =
           title: "Rebotados",
           dataIndex: "rebotados",
           align: "right",
-          width: 136,
           className: "celda-numero",
-          sorter: (a, b) => num(a.rebotados) - num(b.rebotados),
-          render: (v, l) => (
-            <span>
-              {formatoNumero(num(v))}{" "}
-              <span style={{ color: num(v) ? paleta.error : paleta.textoSuave, fontWeight: 600, fontSize: 12 }}>
-                {formatoPorcentaje(num(v), num(l.mensajes))}
-              </span>
-            </span>
-          ),
+          width: 150,
+          // Ordena por porcentaje rebotado, no por cantidad: es lo que avisa.
+          sorter: (a, b) =>
+            (tasaDeRebote(a.rebotados, a.mensajes) ?? -1) -
+            (tasaDeRebote(b.rebotados, b.mensajes) ?? -1),
+          filters: [{ text: "Rebote alto", value: "alto" }],
+          onFilter: (_, l) => reboteAlto(l.rebotados, l.mensajes),
+          render: (v, l) => <ReboteCelda rebotados={v} mensajes={l.mensajes} />,
         },
       ],
       [filas],
@@ -133,6 +134,7 @@ export const LotesTable: React.FC<{ data: Lote[]; isFetching: boolean }> =
       <TablaPanel
         total={visibles.length}
         unidad={visibles.length === 1 ? "lote" : "lotes"}
+        extra={<AvisoRebote cantidad={visibles.filter((l) => reboteAlto(l.rebotados, l.mensajes)).length} />}
         busqueda={{
           valor: busqueda,
           onChange: setBusqueda,
@@ -148,6 +150,7 @@ export const LotesTable: React.FC<{ data: Lote[]; isFetching: boolean }> =
           loading={isFetching}
           columns={columns}
           dataSource={visibles}
+          rowClassName={(l) => (reboteAlto(l.rebotados, l.mensajes) ? "fila-alerta" : "")}
           locale={{ emptyText: busqueda ? "Ningún lote coincide con la búsqueda" : "No hay lotes" }}
           expandable={{
             expandedRowKeys,

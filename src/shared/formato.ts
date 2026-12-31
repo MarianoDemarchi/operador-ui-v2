@@ -66,3 +66,46 @@ export const opcionesDeFiltro = <T,>(
   [...new Set(filas.map((f) => String(campo(f) ?? "")).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, "es"))
     .map((v) => ({ text: v, value: v }));
+
+// Cantidades: la API puede mandarlas como número, como texto ("12480",
+// "12.480", "12,480", " 380 ") o vacías. null = sin dato, que no es lo mismo
+// que 0: antes un texto con separador de miles quedaba en 0 o vacío.
+export const aNumero = (v: unknown): number | null => {
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  if (v == null) return null;
+  const t = String(v).replace(/\s/g, "");
+  if (!t) return null;
+  if (/^-?\d{1,3}([.,]\d{3})+$/.test(t)) return Number(t.replace(/[.,]/g, ""));
+  const n = Number(t.replace(",", "."));
+  return Number.isFinite(n) ? n : null;
+};
+
+// Para mostrar: el número formateado; si no se puede leer, el texto tal cual
+// llegó, y «—» si no vino nada.
+export const mostrarCantidad = (v: unknown): string => {
+  const n = aNumero(v);
+  if (n != null) return formatoNumero(n);
+  const t = String(v ?? "").trim();
+  return t || "—";
+};
+
+export const porcentajeDe = (parte: unknown, total: unknown): string => {
+  const p = aNumero(parte);
+  const t = aNumero(total);
+  return p != null && t ? formatoPorcentaje(p, t) : "";
+};
+
+// Rebote alto: desde este porcentaje de mensajes rebotados la fila avisa.
+export const UMBRAL_REBOTE_ALTO = 0.05;
+
+export const tasaDeRebote = (rebotados: unknown, mensajes: unknown): number | null => {
+  const r = aNumero(rebotados);
+  const m = aNumero(mensajes);
+  return r != null && m ? r / m : null;
+};
+
+export const reboteAlto = (rebotados: unknown, mensajes: unknown): boolean =>
+  (tasaDeRebote(rebotados, mensajes) ?? 0) >= UMBRAL_REBOTE_ALTO;
+
+export const ordenarCantidad = (a: unknown, b: unknown): number =>
+  (aNumero(a) ?? -1) - (aNumero(b) ?? -1);

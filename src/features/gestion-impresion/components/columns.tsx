@@ -5,8 +5,9 @@ import { EstadoTag } from "../../../shared/tabla/EstadoTag";
 import { ConIcono } from "../../../shared/tabla/ConIcono";
 import type { TonoEstado } from "../../../shared/tabla/estados";
 import {
-  formatoNumero,
+  mostrarCantidad,
   opcionesDeFiltro,
+  ordenarCantidad,
   tiempoDeFecha,
 } from "../../../shared/formato";
 import { paleta } from "../../../theme/theme.operador";
@@ -66,8 +67,8 @@ export const crearColumnasEmision = (filas: Emision[]): ColumnsType<Emision> => 
     align: "right",
     width: 124,
     className: "celda-numero",
-    sorter: (a, b) => Number(a.comprobantes) - Number(b.comprobantes),
-    render: (v) => formatoNumero(Number(v) || 0),
+    sorter: (a, b) => ordenarCantidad(a.comprobantes, b.comprobantes),
+    render: (v) => mostrarCantidad(v),
   },
   {
     title: "Estado",

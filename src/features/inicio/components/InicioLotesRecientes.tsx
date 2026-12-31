@@ -4,7 +4,9 @@ import type { ColumnsType } from "antd/es/table";
 import { Link } from "react-router-dom";
 import type { Lote } from "../../lotes/models/lote.model";
 import { paleta } from "../../../theme/theme.operador";
-import { formatoNumero, formatoPorcentaje, parseFecha } from "../helpers/periodo";
+import { parseFecha } from "../helpers/periodo";
+import { mostrarCantidad, porcentajeDe } from "../../../shared/formato";
+import { ReboteCelda } from "../../../shared/tabla/ReboteCelda";
 
 const { Text } = Typography;
 
@@ -53,7 +55,7 @@ const columnas: ColumnsType<Lote> = [
     dataIndex: "mensajes",
     align: "right",
     width: 100,
-    render: (v: number) => formatoNumero(Number(v) || 0),
+    render: (v: unknown) => mostrarCantidad(v),
   },
   {
     title: "Entregados",
@@ -62,7 +64,7 @@ const columnas: ColumnsType<Lote> = [
     width: 100,
     render: (_, l) => (
       <span style={{ color: paleta.exito, fontWeight: 600 }}>
-        {formatoPorcentaje(Number(l.entregados) || 0, Number(l.mensajes) || 0)}
+        {porcentajeDe(l.entregados, l.mensajes) || "—"}
       </span>
     ),
   },
@@ -70,8 +72,8 @@ const columnas: ColumnsType<Lote> = [
     title: "Rebotados",
     dataIndex: "rebotados",
     align: "right",
-    width: 100,
-    render: (v: number) => formatoNumero(Number(v) || 0),
+    width: 110,
+    render: (v: unknown, l) => <ReboteCelda rebotados={v} mensajes={l.mensajes} soloPorcentaje />,
   },
 ];
 

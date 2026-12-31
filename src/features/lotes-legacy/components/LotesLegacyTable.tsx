@@ -8,9 +8,15 @@ import { useState } from "react";
 import { TablaPanel } from "../../../shared/tabla/TablaPanel";
 import { EstadoTag } from "../../../shared/tabla/EstadoTag";
 import { loteEnCurso, tonoDeLote } from "../../../shared/tabla/estados";
-import { coincide, formatoNumero, opcionesDeFiltro } from "../../../shared/formato";
-
-const num = (v: unknown) => Number(v) || 0;
+import {
+  coincide,
+  mostrarCantidad,
+  opcionesDeFiltro,
+  ordenarCantidad,
+  reboteAlto,
+} from "../../../shared/formato";
+import { ReboteCelda } from "../../../shared/tabla/ReboteCelda";
+import { AvisoRebote } from "../../../shared/tabla/AvisoRebote";
 interface Props {
   data: LoteLegacy[];
   onSelect: (lote: LoteLegacy) => void;
@@ -85,21 +91,24 @@ export const LotesLegacyTable: React.FC<Props> = ({
       align: "right",
       width: 110,
       className: "celda-numero",
-      render: (_, r) => formatoNumero(num(r.mensajes)),
+      sorter: (a, b) => ordenarCantidad(a.mensajes, b.mensajes),
+      render: (_, r) => mostrarCantidad(r.mensajes),
     },
     {
       title: "Entregados",
       align: "right",
       width: 110,
       className: "celda-numero",
-      render: (_, r) => formatoNumero(num(r.entregados)),
+      render: (_, r) => mostrarCantidad(r.entregados),
     },
     {
       title: "Rebotados",
       align: "right",
-      width: 110,
+      width: 150,
       className: "celda-numero",
-      render: (_, r) => formatoNumero(num(r.rebotados)),
+      filters: [{ text: "Rebote alto", value: "alto" }],
+      onFilter: (_, r) => reboteAlto(r.rebotados, r.mensajes),
+      render: (_, r) => <ReboteCelda rebotados={r.rebotados} mensajes={r.mensajes} />,
     },
   ];
 
@@ -107,6 +116,7 @@ export const LotesLegacyTable: React.FC<Props> = ({
     <TablaPanel
       total={visibles.length}
       unidad={visibles.length === 1 ? "lote" : "lotes"}
+      extra={<AvisoRebote cantidad={visibles.filter((l) => reboteAlto(l.rebotados, l.mensajes)).length} />}
       busqueda={{
         valor: busqueda,
         onChange: setBusqueda,
@@ -131,7 +141,9 @@ export const LotesLegacyTable: React.FC<Props> = ({
           [
             "fila-clicable",
             selected?.id_lote === r.id_lote ? "fila-seleccionada" : "",
-            r.estado === "Error" || r.estado === "Preparado ERROR" ? "fila-alerta" : "",
+            r.estado === "Error" || r.estado === "Preparado ERROR" || reboteAlto(r.rebotados, r.mensajes)
+              ? "fila-alerta"
+              : "",
           ].join(" ")
         }
         onRow={(record) => ({

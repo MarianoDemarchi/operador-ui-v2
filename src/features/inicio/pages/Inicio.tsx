@@ -1,4 +1,5 @@
 import { Button, Col, Row, Segmented, Typography } from "antd";
+import { aNumero } from "../../../shared/formato";
 import { ReloadOutlined } from "@ant-design/icons";
 import { useState } from "react";
 import { useEmisionesQuery } from "../../gestion-impresion/hooks/useEmisionQuery";
@@ -44,10 +45,10 @@ export const Inicio: React.FC = () => {
   const tareas = comoLista<Tarea>(tareasQ.data);
   const alertas = comoLista<Anomalia>(anomaliasQ.data).filter(esAlerta);
 
-  const comprobantes = emisiones.reduce((s, e) => s + (Number(e.comprobantes) || 0), 0);
+  const comprobantes = emisiones.reduce((s, e) => s + (aNumero(e.comprobantes) ?? 0), 0);
   const esperan = emisiones.filter((e) => ESPERAN_ACCION.includes(e.estado)).length;
-  const mensajes = lotes.reduce((s, l) => s + (Number(l.mensajes) || 0), 0);
-  const entregados = lotes.reduce((s, l) => s + (Number(l.entregados) || 0), 0);
+  const mensajes = lotes.reduce((s, l) => s + (aNumero(l.mensajes) ?? 0), 0);
+  const entregados = lotes.reduce((s, l) => s + (aNumero(l.entregados) ?? 0), 0);
   const reenvios = tareas.filter((t) => t.tipo_tarea === "reenvio").length;
 
   const indicadores: Indicador[] = [
