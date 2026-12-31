@@ -68,17 +68,20 @@ Para sacar todos los meses el dato del centro de impresión sin correr la query 
 mano. Módulo `src/helpers/informe_ldc.py` de la misma Lambda; ver su README.
 
 - Filtros: rango de fechas (obligatorio, hasta un año), distribuidora (Todas, Centro,
-  Cuyo) y servicios (uno o varios de FAC, FAR, AVD, NOT, AVR; vacío = todos).
+  Cuyo), servicios (uno o varios de FAC, FAR, AVD, NOT, AVR; vacío = todos) y tipos a
+  calcular (facturas, listado de control, carátulas, no impresas; vacío = todos).
 - El CSV trae el período, el **detalle por día y cabecera** (facturas, hojas LDC,
   carátulas y facturas no impresas) y el **resumen del período por servicio** con la
-  fila `Total`. El mail lleva el resumen en el cuerpo y el CSV adjunto.
+  fila `Total`, solo con las columnas de los tipos elegidos. El mail lleva el resumen en el cuerpo y el CSV adjunto.
 - Mismos botones y comportamiento que Rebotes; el aviso muestra los totales y el
   resumen por servicio.
 
-Pedido: igual que rebotes con `informe: "ldc"` y `servicios` (lista; `[]` = todos).
+Pedido: igual que rebotes con `informe: "ldc"`, `servicios` (lista; `[]` = todos) y
+`tipos` (lista de `facturas`, `ldc`, `caratulas`, `facturas_noimp`; `[]` = todos).
 Respuestas 200: como rebotes, pero en lugar de `total_rebotes` traen
 `resumen: [{distribuidora, servicio, facturas, ldc, caratulas, facturas_noimp}]` y
-`totales: {facturas, ldc, caratulas, facturas_noimp}`; `filas` cuenta las filas del
+`totales: {facturas, ldc, caratulas, facturas_noimp}`, solo con las claves de `tipos`
+(que también viene en la respuesta); `filas` cuenta las filas del
 detalle. Tipos en `models/informe-ldc.model.ts`; mutaciones en
 `hooks/useInformeLdc.ts` (`InformesApi.ldcDescargar` / `ldcEmail`).
 
