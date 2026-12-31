@@ -16,6 +16,7 @@ import type {
   InformeLdcResumen,
   InformeLdcTotales,
   ServicioLdc,
+  TipoLdc,
 } from "../models/informe-ldc.model";
 import type { DistribuidoraRebotes } from "../models/informe-rebotes.model";
 
@@ -27,6 +28,7 @@ interface Valores {
   fechas: [Dayjs, Dayjs];
   distribuidora: DistribuidoraRebotes | "";
   servicios: ServicioLdc[];
+  tipos: TipoLdc[];
   destinatarios?: string[];
 }
 
@@ -36,6 +38,7 @@ type Resultado =
       url: string;
       nombre: string;
       filas: number;
+      tipos: TipoLdc[];
       resumen: InformeLdcResumen[];
       totales: InformeLdcTotales;
       minutos: number;
@@ -44,6 +47,7 @@ type Resultado =
       tipo: "mail";
       destinatarios: string[];
       filas: number;
+      tipos: TipoLdc[];
       resumen: InformeLdcResumen[];
       totales: InformeLdcTotales;
     };
@@ -56,20 +60,31 @@ const SERVICIOS: { value: ServicioLdc; label: string }[] = [
   { value: "AVR", label: "Aviso de Deuda Reg y Flex" },
 ];
 
-const describirTotales = (t: InformeLdcTotales) =>
-  `${t.facturas} facturas, ${t.ldc} hojas LDC, ${t.caratulas} carátulas, ${t.facturas_noimp} no impresas`;
+const TIPOS: { value: TipoLdc; label: string; unidad: string }[] = [
+  { value: "facturas", label: "Facturas", unidad: "facturas" },
+  { value: "ldc", label: "Listado de control (LDC)", unidad: "hojas LDC" },
+  { value: "caratulas", label: "Carátulas", unidad: "carátulas" },
+  { value: "facturas_noimp", label: "Facturas no impresas", unidad: "no impresas" },
+];
+
+// Solo los tipos que vinieron calculados, en el orden fijo.
+const describirTotales = (t: InformeLdcTotales, tipos: TipoLdc[]) =>
+  TIPOS.filter((x) => tipos.includes(x.value))
+    .map((x) => `${t[x.value] ?? 0} ${x.unidad}`)
+    .join(", ");
 
 // Resumen del período por servicio, debajo del aviso de resultado.
-const ResumenServicios: React.FC<{ filas: number; resumen: InformeLdcResumen[] }> = ({
-  filas,
-  resumen,
-}) => (
+const ResumenServicios: React.FC<{
+  filas: number;
+  tipos: TipoLdc[];
+  resumen: InformeLdcResumen[];
+}> = ({ filas, tipos, resumen }) => (
   <>
     <div>{filas} filas de detalle (día y cabecera) en el CSV.</div>
     <ul style={{ margin: "4px 0 0", paddingLeft: 20 }}>
       {resumen.map((r) => (
         <li key={`${r.distribuidora}-${r.servicio}`}>
-          {r.distribuidora} {r.servicio}: {describirTotales(r)}
+          {r.distribuidora} {r.servicio}: {describirTotales(r, tipos)}
         </li>
       ))}
     </ul>
@@ -99,10 +114,16 @@ export const EmisionInformeLdc: React.FC<Props> = ({ onCancel }) => {
     fecha_hasta: v.fechas[1].format("YYYY-MM-DD"),
     distribuidora: v.distribuidora || null,
     servicios: v.servicios ?? [],
+    tipos: v.tipos ?? [],
   });
 
   const onDescargar = async () => {
-    const v = await form.validateFields(["fechas", "distribuidora", "servicios"]);
+    const v = await form.validateFields([
+      "fechas",
+      "distribuidora",
+      "servicios",
+      "tipos",
+    ]);
     setResultado(null);
     const data = await descargar.mutateAsync(pedido(v));
     descargarArchivo(data.url, data.nombre_archivo);
@@ -111,6 +132,7 @@ export const EmisionInformeLdc: React.FC<Props> = ({ onCancel }) => {
       url: data.url,
       nombre: data.nombre_archivo,
       filas: data.filas,
+      tipos: data.tipos,
       resumen: data.resumen,
       totales: data.totales,
       minutos: Math.round(data.expira_en_segundos / 60),
@@ -128,6 +150,7 @@ export const EmisionInformeLdc: React.FC<Props> = ({ onCancel }) => {
       tipo: "mail",
       destinatarios: data.destinatarios,
       filas: data.filas,
+      tipos: data.tipos,
       resumen: data.resumen,
       totales: data.totales,
     });
@@ -149,7 +172,7 @@ export const EmisionInformeLdc: React.FC<Props> = ({ onCancel }) => {
       <Typography.Paragraph type="secondary">
         Facturas, hojas LDC, carátulas y facturas no impresas del centro de
         impresión: detalle por día y cabecera, y resumen del período por
-        servicio. Descargá el CSV o envialo adjunto por mail.
+        servicio. Elegí qué tipos calcular o dejalo vacío para todos. Descargá el CSV o envialo adjunto por mail.
       </Typography.Paragraph>
 
       <Form
@@ -160,6 +183,7 @@ export const EmisionInformeLdc: React.FC<Props> = ({ onCancel }) => {
           fechas: [dayjs().subtract(1, "month").startOf("month"), dayjs()],
           distribuidora: "",
           servicios: [],
+          tipos: [],
           destinatarios: [],
         }}
         onValuesChange={() => setResultado(null)}
@@ -208,6 +232,19 @@ export const EmisionInformeLdc: React.FC<Props> = ({ onCancel }) => {
         </Form.Item>
 
         <Form.Item
+          name="tipos"
+          label="Tipos a calcular"
+          extra="Elegí uno o varios. Vacío = todos."
+        >
+          <Select
+            mode="multiple"
+            allowClear
+            placeholder="Todos"
+            options={TIPOS.map(({ value, label }) => ({ value, label }))}
+          />
+        </Form.Item>
+
+        <Form.Item
           name="destinatarios"
           label="Destinatarios del mail"
           extra="Escribí cada mail y presioná Enter. Solo hace falta para «Enviar por mail»."
@@ -237,7 +274,7 @@ export const EmisionInformeLdc: React.FC<Props> = ({ onCancel }) => {
           type="success"
           showIcon
           style={{ marginBottom: 16 }}
-          title={`Informe generado: ${describirTotales(resultado.totales)}.`}
+          title={`Informe generado: ${describirTotales(resultado.totales, resultado.tipos)}.`}
           description={
             <>
               Si la descarga no empezó,{" "}
@@ -245,7 +282,11 @@ export const EmisionInformeLdc: React.FC<Props> = ({ onCancel }) => {
                 descargá {resultado.nombre}
               </a>
               . El enlace vence en {resultado.minutos} minutos.
-              <ResumenServicios filas={resultado.filas} resumen={resultado.resumen} />
+              <ResumenServicios
+                filas={resultado.filas}
+                tipos={resultado.tipos}
+                resumen={resultado.resumen}
+              />
             </>
           }
         />
@@ -256,7 +297,13 @@ export const EmisionInformeLdc: React.FC<Props> = ({ onCancel }) => {
           showIcon
           style={{ marginBottom: 16 }}
           title={`Informe enviado a ${resultado.destinatarios.join(", ")}.`}
-          description={<ResumenServicios filas={resultado.filas} resumen={resultado.resumen} />}
+          description={
+            <ResumenServicios
+              filas={resultado.filas}
+              tipos={resultado.tipos}
+              resumen={resultado.resumen}
+            />
+          }
         />
       )}
 
