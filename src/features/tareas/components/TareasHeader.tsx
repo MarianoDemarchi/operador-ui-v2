@@ -1,19 +1,12 @@
-import { Button, Typography } from "antd";
-import { ReloadOutlined } from "@ant-design/icons";
-
-const { Title, Text } = Typography;
+import { PageHeader } from "../../../layout/PageHeader";
 
 export const TareaHeader: React.FC<{ onReload: () => void }> = ({
   onReload,
 }) => (
-  <div style={{ marginBottom: 16 }}>
-    <Title level={4} >
-      Acciones Pendientes
-      <Button type="text" icon={<ReloadOutlined />} onClick={onReload} />
-    </Title>
-
-    <Text type="secondary">
-      Acciones pendientes que requieren intervención del operador.
-    </Text>
-  </div>
+  <PageHeader
+    titulo="Acciones pendientes"
+    descripcion="Acciones pendientes que requieren intervención del operador."
+    onReload={onReload}
+    etiquetaRecargar="Recargar tareas"
+  />
 );

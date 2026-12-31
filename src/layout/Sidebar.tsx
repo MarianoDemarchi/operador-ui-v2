@@ -12,7 +12,7 @@ const { Sider } = Layout;
 
 const Contador = ({ valor }: { valor: number }) => (
   <span
-    aria-label={`${valor} pendientes`}
+    aria-label={`${valor} ${valor === 1 ? "pendiente" : "pendientes"}`}
     style={{
       marginLeft: 8,
       background: "#ED6C02",

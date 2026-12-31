@@ -19,7 +19,7 @@ export const ListaLotesLegacy = () => {
   const selected = selection.selected[0];
 
   return (
-    <div style={{ width: "100%", padding: "16px" }}>
+    <div style={{ width: "100%" }}>
       <LotesLegacyHeader isFetching={isFetching} onReload={refetch} />
 
       <Row gutter={[16, 16]}>

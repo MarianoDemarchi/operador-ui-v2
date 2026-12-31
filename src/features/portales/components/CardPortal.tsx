@@ -1,28 +1,50 @@
-import { Card, Image } from "antd";
+import { Card, Typography } from "antd";
+import { ExportOutlined } from "@ant-design/icons";
+
+const { Text } = Typography;
 
 export const PortalCard = ({
   href,
   logo,
-  className,
-  imageStyle,
+  nombre,
 }: {
   href: string;
   logo: string;
-  className?: string;
-  imageStyle?: React.CSSProperties;
+  nombre: string;
 }) => (
-  <Card
-    className={className}
-    hoverable
-    style={{
-      height: 600,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-    }}
+  <a
+    href={href}
+    target="_blank"
+    rel="noreferrer"
+    aria-label={`Abrir ${nombre} en una pestaña nueva`}
+    style={{ display: "block", height: "100%" }}
   >
-    <a href={href} target="_blank" rel="noreferrer">
-      <Image src={logo} preview={false} style={imageStyle} />
-    </a>
-  </Card>
+    <Card hoverable style={{ height: "100%" }} styles={{ body: { padding: 20 } }}>
+      <div
+        style={{
+          height: 140,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <img
+          src={logo}
+          alt=""
+          style={{ maxWidth: "100%", maxHeight: 120, objectFit: "contain" }}
+        />
+      </div>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginTop: 12,
+        }}
+      >
+        <Text strong>{nombre}</Text>
+        <ExportOutlined aria-hidden="true" />
+      </div>
+    </Card>
+  </a>
 );

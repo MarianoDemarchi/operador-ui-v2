@@ -17,7 +17,7 @@ export const ListaLotesV2: React.FC = () => {
   // Los drawers quedan fuera del estado de la lista: un error o una recarga
   // del listado no deben cerrar un lote en preparación.
   return (
-    <div style={{ width: "100%", padding: 16 }}>
+    <div style={{ width: "100%" }}>
       <LotesHeader
         onReload={refetch}
         actions={

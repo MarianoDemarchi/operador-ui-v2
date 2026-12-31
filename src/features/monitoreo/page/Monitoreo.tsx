@@ -1,11 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { Row, Col, Button, Card, Typography } from "antd";
-import { ReloadOutlined } from "@ant-design/icons";
+import { Row, Col, Card } from "antd";
+import { PageHeader } from "../../../layout/PageHeader";
 import Splitter from "antd/es/splitter";
 import MonitoreoAnomalias from "../components/MonitoreoAnomalias";
 import { MonitoreoApi } from "../../../api/monitoreo";
 import MonitoreoTablero from "../components/MonitoreoTablero";
-const { Title, Text } = Typography;
 
 /**
  * Tipos
@@ -52,22 +51,13 @@ export const Monitoreo  = () =>  {
 
   return (
     <>
-      <div style={{ marginBottom: 15 }}>
-        <Title level={4}>
-          Monitoreo de servicios
-          <Button
-            type="text"
-            icon={<ReloadOutlined spin={isFetching} />}
-            onClick={() => refetch()}
-          />
-        </Title>
-
-        <Text type="secondary">
-          A continuación se listan los lotes de envío digital que presentaron
-          valores fuera de lo esperado y los tableros de generacion de
-          documentos y envios via api Por favor, revisá cada caso.
-        </Text>
-      </div>
+      <PageHeader
+        titulo="Monitoreo de servicios"
+        descripcion="Lotes de envío digital con valores fuera de lo esperado y tableros de generación de documentos y envíos por API. Revisá cada caso."
+        onReload={() => refetch()}
+        recargando={isFetching}
+        etiquetaRecargar="Recargar monitoreo"
+      />
 
       <Row justify="center" className="layout-row">
         <Col />

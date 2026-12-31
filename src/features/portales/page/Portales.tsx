@@ -1,58 +1,34 @@
-import { Layout, Row, Col } from "antd";
-
 import logoAcsa from "../../../assets/logo_aguas.png";
 import logoEcog from "../../../assets/images/ecogas-dd.png";
 import logoMando from "../../../assets/logo_mando_transp.png";
-import logoSite from  "../../../assets/logo_site.png"
+import logoSite from "../../../assets/logo_site.png";
 import { PortalCard } from "../components/CardPortal";
-import "../styles/portales.css";
-const { Content } = Layout;
+import { PageHeader } from "../../../layout/PageHeader";
 
-export const ListaPortales = () => {
-  return (
-    <Content
+const PORTALES = [
+  { nombre: "Estadísticas ECOG", href: "http://docsend.ar/ECOG/estadistica", logo: logoEcog },
+  { nombre: "Estadísticas ACSA", href: "http://docsend.ar/ACSA/estadistica", logo: logoAcsa },
+  { nombre: "Portal Mando", href: "https://portal.mando.ar/", logo: logoMando },
+  { nombre: "Sitio de impresión", href: "https://site-impresion.mando.ar/", logo: logoSite },
+];
+
+export const ListaPortales = () => (
+  <div style={{ width: "100%" }}>
+    <PageHeader
+      titulo="Portales"
+      descripcion="Accesos a los portales externos. Se abren en una pestaña nueva."
+    />
+    <div
       style={{
-        marginTop: 90,
-        marginLeft: 60,
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
+        gap: 16,
+        maxWidth: 1200,
       }}
     >
-      <Row gutter={16} wrap={false}>
-        <Col>
-          <PortalCard
-            href="http://docsend.ar/ECOG/estadistica"
-            logo={logoEcog}
-            className="divEcog"
-            imageStyle={{ width: 300 }}
-          />
-        </Col>
-
-        <Col>
-          <PortalCard
-            href="http://docsend.ar/ACSA/estadistica"
-            logo={logoAcsa}
-            className="divAcsa"
-            imageStyle={{ width: 300 }}
-          />
-        </Col>
-
-        <Col>
-          <PortalCard
-            href="https://portal.mando.ar/"
-            logo={logoMando}
-            className="divMando"
-            imageStyle={{ width: 300 }}
-          />
-        </Col>
-                <Col>
-          <PortalCard
-            href="https://site-impresion.mando.ar/"
-            logo={logoSite}
-            className="divMandoSite"
-            imageStyle={{ width: 360
-             }}
-          />
-        </Col>
-      </Row>
-    </Content>
-  );
-};
+      {PORTALES.map((p) => (
+        <PortalCard key={p.href} {...p} />
+      ))}
+    </div>
+  </div>
+);

@@ -22,7 +22,7 @@ export const Tareas: React.FC = () => {
 
   return (
     // Contenedor principal full-width
-    <div style={{ width: "100%", padding: "16px" }}>
+    <div style={{ width: "100%" }}>
       <TareaHeader onReload={refetch} />
       {isLoading ? (
         <Skeleton></Skeleton>

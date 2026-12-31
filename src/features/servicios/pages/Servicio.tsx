@@ -26,7 +26,7 @@ export const ListaServicios: React.FC = () => {
   }
 
   return (
-    <div style={{ width: "100%", padding: "16px" }}>
+    <div style={{ width: "100%" }}>
       <ServiciosHeader />
 
       <Card style={{ marginBottom: 16 }}>

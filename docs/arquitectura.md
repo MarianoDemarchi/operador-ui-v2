@@ -23,12 +23,12 @@
 | `/tareas` | `features/tareas` | Listar tareas y generar reenvíos |
 | `/servicios/gestion` | `features/servicios` | Seleccionar cliente/base y activar o desactivar servicios |
 | `/generacionPapel` | `features/gestion-impresion` | Emisiones, cabeceras, porciones, informes (incluido el [informe de rebotes](informes.md)), email, Telegram y movimiento de archivos |
-| `/portales` | `features/portales` | Accesos a portales externos |
+| `/portales` | `features/portales` | Accesos a portales externos, en tarjetas que abren una pestaña nueva |
 | `/monitoreo` | `features/monitoreo` | Anomalías de lotes y dashboards embebidos |
 
 Las páginas del dashboard son lazy. Rutas no reconocidas muestran `PageNotFound`. El menú se declara por separado en `layout/menu.data.tsx`; `menu.mapper.tsx` lo convierte a items Ant Design con la dirección como key. Agregar una pantalla navegable requiere revisar rutas y menú.
 
-El layout (`layout/AppLayout.tsx`) tiene el menú lateral (`Sidebar`, colapsable y con el contador de tareas pendientes) y un encabezado (`HeaderBar`) con la sección actual y las acciones globales: «Logs», «Informes» (el mismo drawer de Generación papel) y «Nueva emisión». Los colores del tema y de los componentes propios salen de `paleta` en `theme/theme.operador.ts`.
+El layout (`layout/AppLayout.tsx`) tiene el menú lateral (`Sidebar`, colapsable y con el contador de tareas pendientes) y un encabezado (`HeaderBar`) con la sección actual y las acciones globales: «Logs», «Informes» (el mismo drawer de Generación papel) y «Nueva emisión». Los colores del tema y de los componentes propios salen de `paleta` en `theme/theme.operador.ts`. Cada pantalla abre con `layout/PageHeader.tsx` (título, descripción, recarga y acciones), así que una pantalla nueva debería usarlo y no armar su propio encabezado.
 
 `features/logs` no tiene una ruta propia en `DashboardRoutes`: se integra en el layout y se abre con «Logs» del encabezado. `UIContext` mantiene `showLogs`, y `useLogsQuery` habilita consultas cuando el panel está abierto y refresca cada 300000 ms. Conserva en un ref el último timestamp recibido para las siguientes solicitudes.
 
