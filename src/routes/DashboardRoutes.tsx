@@ -3,6 +3,12 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import AppLayout from "../layout/AppLayout";
 import PageNotFound from "../pages/PageNotFound";
 
+const Inicio = lazy(() =>
+  import("../features/inicio/pages/Inicio").then((m) => ({
+    default: m.Inicio,
+  })),
+);
+
 const ListaLotesV2 = lazy(() =>
   import("../features/lotes/pages/Lotes").then((m) => ({
     default: m.ListaLotesV2,
@@ -49,13 +55,14 @@ export const DashboardRoutes: React.FC = () => {
     <Routes>
       <Route element={<AppLayout />}>
         {/* CAMBIO CLAVE 1: Usamos 'index' para la ruta base del dashboard.
-           Si el usuario entra a la base del dashboard, lo mandamos a generacionPapel.
+           Si el usuario entra a la base del dashboard, lo mandamos a Inicio (MAN-1100).
         */}
-        <Route index element={<Navigate to="generacionPapel" replace />} />
+        <Route index element={<Navigate to="inicio" replace />} />
 
         {/* CAMBIO CLAVE 2: Las rutas deben ser relativas al padre. 
            Asegúrate de que en AppRouter estés usando path="/*"
         */}
+        <Route path="inicio" element={<Inicio />} />
         <Route path="lotes" element={<ListaLotesLegacy />} />
         <Route path="lotesV2" element={<ListaLotesV2 />} />
         <Route path="tareas" element={<Tareas />} />

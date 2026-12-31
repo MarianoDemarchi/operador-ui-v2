@@ -71,7 +71,7 @@ const AppRouter: React.FC = () => {
                 // 2. Si el usuario está logueado y está EXACTAMENTE en la raíz o login,
                 // lo mandamos a la página principal.
                 if (location.pathname === "/" || location.pathname === "/login") {
-                  return <Navigate to="/generacionPapel" replace />;
+                  return <Navigate to="/inicio" replace />;
                 }
 
                 // 3. SI EL USUARIO YA ESTÁ EN UNA RUTA (ej: /lotesV2), 

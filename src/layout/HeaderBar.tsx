@@ -1,4 +1,4 @@
-import { Layout, Button, Space, Typography } from "antd";
+import { Layout, Button, Grid, Space, Typography } from "antd";
 import {
   CodeOutlined,
   FileTextOutlined,
@@ -14,6 +14,7 @@ import { EmisionDrawerInforme } from "../features/gestion-impresion/components/E
 
 const { Header } = Layout;
 const { Text } = Typography;
+const { useBreakpoint } = Grid;
 
 const fechaDeHoy = () => {
   const texto = new Date().toLocaleDateString("es-AR", {
@@ -31,6 +32,8 @@ const HeaderBar = () => {
   const { toggleLogs, showLogs } = useUI();
   const [abrirCrear, setAbrirCrear] = useState(false);
   const [abrirInforme, setAbrirInforme] = useState(false);
+  // En pantallas chicas los botones quedan solo con el ícono para no partir el encabezado.
+  const compacto = !useBreakpoint().lg;
 
   return (
     <Header
@@ -46,31 +49,39 @@ const HeaderBar = () => {
       }}
     >
       <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.3, minWidth: 0 }}>
-        <Text type="secondary" style={{ fontSize: 12 }}>
-          {fechaDeHoy()}
-        </Text>
+        {!compacto && (
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            {fechaDeHoy()}
+          </Text>
+        )}
         <Text strong style={{ fontSize: 16 }} ellipsis>
           {tituloDeRuta(location.pathname)}
         </Text>
       </div>
 
-      <Space wrap size={8}>
+      <Space size={8}>
         <Button
           icon={<CodeOutlined />}
           onClick={toggleLogs}
           aria-pressed={showLogs}
+          aria-label={showLogs ? "Ocultar logs" : "Ver logs"}
         >
-          {showLogs ? "Ocultar logs" : "Logs"}
+          {!compacto && (showLogs ? "Ocultar logs" : "Logs")}
         </Button>
-        <Button icon={<FileTextOutlined />} onClick={() => setAbrirInforme(true)}>
-          Informes
+        <Button
+          icon={<FileTextOutlined />}
+          onClick={() => setAbrirInforme(true)}
+          aria-label="Informes"
+        >
+          {!compacto && "Informes"}
         </Button>
         <Button
           type="primary"
           icon={<PlusOutlined />}
           onClick={() => setAbrirCrear(true)}
+          aria-label="Nueva emisión"
         >
-          Nueva emisión
+          {!compacto && "Nueva emisión"}
         </Button>
       </Space>
 

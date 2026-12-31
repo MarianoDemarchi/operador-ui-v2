@@ -6,7 +6,7 @@
 2. `main.tsx` importa `app/amplify.ts`, registra los interceptores y crea el `QueryClient`.
 3. React monta `StrictMode → BrowserRouter → QueryClientProvider → UIProvider → App`.
 4. `App` renderiza `AppRouter`; la pantalla `Login` se carga con `lazy` y usa Amplify Authenticator.
-5. Con usuario autenticado, `/` y `/login` redirigen a `/generacionPapel`. Otras rutas se conservan.
+5. Con usuario autenticado, `/` y `/login` redirigen a `/inicio`. Otras rutas se conservan.
 6. `PrivateRoute` carga los tokens de Cognito, verifica la expiración del access token y guarda el ID token como `auth_token` y el email como `usuario` en localStorage.
 7. Si falla la sesión, limpia tokens y localStorage y redirige al inicio. La comprobación se ejecuta al cambiar la ruta.
 8. `PrivateRoute` aplica `ConfigProvider` con el tema de operador. `DashboardRoutes` monta `AppLayout` y las páginas.
@@ -17,8 +17,9 @@
 
 | Ruta | Módulo | Responsabilidad |
 | --- | --- | --- |
+| `/inicio` | `features/inicio` | Ruta por defecto. «Centro de control»: indicadores del período (Hoy, 7 días, Mes), emisiones por estado, lotes recientes, anomalías de Monitoreo, tareas pendientes y atajos a los informes. Calcula los totales en el navegador con las mismas APIs que las otras pantallas; no tiene endpoint propio |
 | `/lotes` | `features/lotes-legacy` | Oculta del menú; accesible solo por URL. Crear lotes normales/muestra, ver archivos y ejecutar acciones de envíos digitales (Enviar, Eliminar, Control, Sumarizar) |
-| `/lotesV2` | `features/lotes` | Opción «Envios» del menú. Listado de lotes V2 y archivos; «Crear lote» y «Cargar» reutilizan los drawers de `features/lotes-legacy` |
+| `/lotesV2` | `features/lotes` | Opción «Envíos» del menú. Listado de lotes V2 y archivos; «Crear lote» y «Cargar» reutilizan los drawers de `features/lotes-legacy` |
 | `/tareas` | `features/tareas` | Listar tareas y generar reenvíos |
 | `/servicios/gestion` | `features/servicios` | Seleccionar cliente/base y activar o desactivar servicios |
 | `/generacionPapel` | `features/gestion-impresion` | Emisiones, cabeceras, porciones, informes (incluido el [informe de rebotes](informes.md)), email, Telegram y movimiento de archivos |
@@ -27,7 +28,9 @@
 
 Las páginas del dashboard son lazy. Rutas no reconocidas muestran `PageNotFound`. El menú se declara por separado en `layout/menu.data.tsx`; `menu.mapper.tsx` lo convierte a items Ant Design con la dirección como key. Agregar una pantalla navegable requiere revisar rutas y menú.
 
-`features/logs` no tiene una ruta propia en `DashboardRoutes`: se integra en el layout. `UIContext` mantiene `showLogs`, y `useLogsQuery` habilita consultas cuando el panel está abierto y refresca cada 300000 ms. Conserva en un ref el último timestamp recibido para las siguientes solicitudes.
+El layout (`layout/AppLayout.tsx`) tiene el menú lateral (`Sidebar`, colapsable y con el contador de tareas pendientes) y un encabezado (`HeaderBar`) con la sección actual y las acciones globales: «Logs», «Informes» (el mismo drawer de Generación papel) y «Nueva emisión». Los colores del tema y de los componentes propios salen de `paleta` en `theme/theme.operador.ts`.
+
+`features/logs` no tiene una ruta propia en `DashboardRoutes`: se integra en el layout y se abre con «Logs» del encabezado. `UIContext` mantiene `showLogs`, y `useLogsQuery` habilita consultas cuando el panel está abierto y refresca cada 300000 ms. Conserva en un ref el último timestamp recibido para las siguientes solicitudes.
 
 ## Organización de código y datos
 
