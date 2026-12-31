@@ -9,14 +9,21 @@ export interface InformeLdcPedido {
   fecha_desde: string; // AAAA-MM-DD
   fecha_hasta: string; // AAAA-MM-DD
   distribuidora: DistribuidoraRebotes | null; // null = todas
-  servicio: ServicioLdc | null; // null = todos
+  servicios: ServicioLdc[]; // vacío = todos
   destinatarios?: string[];
 }
 
 export interface InformeLdcTotales {
+  facturas: number;
   ldc: number;
   caratulas: number;
   facturas_noimp: number;
+}
+
+// Resumen del período por distribuidora y servicio.
+export interface InformeLdcResumen extends InformeLdcTotales {
+  distribuidora: string;
+  servicio: ServicioLdc;
 }
 
 export interface InformeLdcDescarga {
@@ -24,6 +31,7 @@ export interface InformeLdcDescarga {
   nombre_archivo: string;
   expira_en_segundos: number;
   filas: number;
+  resumen: InformeLdcResumen[];
   totales: InformeLdcTotales;
 }
 
@@ -32,5 +40,6 @@ export interface InformeLdcEmail {
   destinatarios: string[];
   nombre_archivo: string;
   filas: number;
+  resumen: InformeLdcResumen[];
   totales: InformeLdcTotales;
 }
