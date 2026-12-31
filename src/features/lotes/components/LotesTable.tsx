@@ -1,11 +1,21 @@
-import { Table, Tag } from "antd";
+import { Table } from "antd";
 import type { Lote } from "../models/lote.model";
 import React, { useCallback, useMemo, useState } from "react";
 import { LoteArchivosTable } from "./LotesArchivosTable";
 import type { ColumnsType } from "antd/es/table";
 import type { Archivo } from "../models/archivo.model";
 import { useUI } from "../../../context/UIContext";
-import "../../../table_transicion.css";
+import { TablaPanel } from "../../../shared/tabla/TablaPanel";
+import { EstadoTag } from "../../../shared/tabla/EstadoTag";
+import { loteEnCurso, tonoDeLote } from "../../../shared/tabla/estados";
+import {
+  coincide,
+  formatoNumero,
+  formatoPorcentaje,
+  opcionesDeFiltro,
+  tiempoDeFecha,
+} from "../../../shared/formato";
+import { paleta } from "../../../theme/theme.operador";
 
 const normalizeArchivos = (archivos?: string | Archivo[]): Archivo[] => {
   if (!archivos) return [];
@@ -19,62 +29,91 @@ const normalizeArchivos = (archivos?: string | Archivo[]): Archivo[] => {
   }
 };
 
+const num = (v: unknown) => Number(v) || 0;
+
 export const LotesTable: React.FC<{ data: Lote[]; isFetching: boolean }> =
   React.memo(({ data, isFetching }) => {
     const { showLogs } = useUI();
     const [expandedRowKeys, setExpandedRowKeys] = useState<number[]>([]);
+    const [busqueda, setBusqueda] = useState("");
+    const filas = useMemo(() => (Array.isArray(data) ? data : []), [data]);
 
-    const renderEstado = useCallback((estado: string) => {
-      const map: Record<string, string> = {
-        "Enviado OK": "green",
-        "Preparado OK": "blue",
-        "Preparado ERROR": "red",
-        Preparando: "orange",
-      };
-      return <Tag color={map[estado] ?? "default"}>{estado}</Tag>;
-    }, []);
-    const parseFecha = (fecha:string) => {
-      try {
-        if (!fecha) return 0;
-
-        const [date, time] = fecha.split(" ");
-        const [day, month, year] = date.split("/");
-
-        return new Date(`${year}-${month}-${day}T${time}`).getTime();
-      } catch {
-        return 0;
-      }
-    };
     const columns: ColumnsType<Lote> = useMemo(
       () => [
         {
-          title: "ID Lote",
+          title: "ID lote",
           dataIndex: "id_lote",
-          align: "center",
           width: 90,
-          ellipsis: { showTitle: false },
-          render: (v) => <span title={String(v)}>{v}</span>,
+          render: (v) => <span style={{ color: paleta.textoSuave }}>{v}</span>,
         },
-        { title: "Cliente", dataIndex: "nombre", align: "center" },
+        {
+          title: "Cliente",
+          dataIndex: "nombre",
+          width: 120,
+          ellipsis: true,
+          filters: opcionesDeFiltro(filas, (l) => l.nombre),
+          onFilter: (v, l) => l.nombre === v,
+        },
         { title: "Nombre", dataIndex: "l_nombre", ellipsis: true },
         {
           title: "Estado",
           dataIndex: "estado",
-          align: "center",
-          render: renderEstado,
+          width: 140,
+          filters: opcionesDeFiltro(filas, (l) => l.estado),
+          onFilter: (v, l) => l.estado === v,
+          render: (estado: string) => (
+            <EstadoTag tono={tonoDeLote(estado)} texto={estado} enCurso={loteEnCurso(estado)} />
+          ),
         },
         {
           title: "Enviado",
           dataIndex: "ts_enviado",
-          align: "center",
-          sorter: (a, b) => parseFecha(a.ts_enviado) - parseFecha(b.ts_enviado),
+          width: 140,
+          sorter: (a, b) => tiempoDeFecha(a.ts_enviado) - tiempoDeFecha(b.ts_enviado),
           defaultSortOrder: "descend",
         },
-        { title: "Mensajes", dataIndex: "mensajes", align: "center" },
-        { title: "Entregados", dataIndex: "entregados", align: "center" },
-        { title: "Rebotados", dataIndex: "rebotados", align: "center" },
+        {
+          title: "Mensajes",
+          dataIndex: "mensajes",
+          align: "right",
+          width: 100,
+          className: "celda-numero",
+          sorter: (a, b) => num(a.mensajes) - num(b.mensajes),
+          render: (v) => formatoNumero(num(v)),
+        },
+        {
+          title: "Entregados",
+          dataIndex: "entregados",
+          align: "right",
+          width: 136,
+          className: "celda-numero",
+          render: (v, l) => (
+            <span>
+              {formatoNumero(num(v))}{" "}
+              <span style={{ color: paleta.exito, fontWeight: 600, fontSize: 12 }}>
+                {formatoPorcentaje(num(v), num(l.mensajes))}
+              </span>
+            </span>
+          ),
+        },
+        {
+          title: "Rebotados",
+          dataIndex: "rebotados",
+          align: "right",
+          width: 136,
+          className: "celda-numero",
+          sorter: (a, b) => num(a.rebotados) - num(b.rebotados),
+          render: (v, l) => (
+            <span>
+              {formatoNumero(num(v))}{" "}
+              <span style={{ color: num(v) ? paleta.error : paleta.textoSuave, fontWeight: 600, fontSize: 12 }}>
+                {formatoPorcentaje(num(v), num(l.mensajes))}
+              </span>
+            </span>
+          ),
+        },
       ],
-      [renderEstado],
+      [filas],
     );
 
     const expandedRowRender = useCallback(
@@ -84,19 +123,30 @@ export const LotesTable: React.FC<{ data: Lote[]; isFetching: boolean }> =
       [],
     );
 
+    const visibles = filas.filter((l) =>
+      coincide(busqueda, l.id_lote, l.nombre, l.l_nombre, l.servicio),
+    );
+
     return (
-      <div
-        className={`table-container ${showLogs ? "logs-open" : "logs-closed"}`}
+      <TablaPanel
+        total={visibles.length}
+        unidad={visibles.length === 1 ? "lote" : "lotes"}
+        busqueda={{
+          valor: busqueda,
+          onChange: setBusqueda,
+          placeholder: "Buscar por ID, cliente o nombre",
+        }}
       >
         <Table<Lote>
           rowKey="id_lote"
-          size="small"
+          size="middle"
           pagination={false}
           sticky
-          scroll={{ y: !showLogs ? 700 : 400, x: "hidden" }}
+          scroll={{ y: !showLogs ? 700 : 400, x: 1000 }}
           loading={isFetching}
           columns={columns}
-          dataSource={data}
+          dataSource={visibles}
+          locale={{ emptyText: busqueda ? "Ningún lote coincide con la búsqueda" : "No hay lotes" }}
           expandable={{
             expandedRowKeys,
             onExpand: (expanded, record) => {
@@ -109,6 +159,6 @@ export const LotesTable: React.FC<{ data: Lote[]; isFetching: boolean }> =
             expandedRowRender,
           }}
         />
-      </div>
+      </TablaPanel>
     );
   });

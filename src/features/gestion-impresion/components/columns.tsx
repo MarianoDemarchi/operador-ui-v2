@@ -1,114 +1,107 @@
-import {
-  CheckCircleTwoTone,
-  CloseCircleTwoTone,
-  CloudUploadOutlined,
-  MailOutlined,
-  SyncOutlined,
-  WhatsAppOutlined,
-} from "@ant-design/icons";
-import type { Emision } from "../models/emision.model";
+import { MailOutlined, WhatsAppOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-import { Tooltip } from "antd";
-export const emisionColumns: ColumnsType<Emision> = [
-  { title: "ID", dataIndex: "id_emision" },
-  { title: "Servicio", dataIndex: "servicio" },
-  { title: "Distribuidora", dataIndex: "distribuidora" },
+import type { Emision } from "../models/emision.model";
+import { EstadoTag } from "../../../shared/tabla/EstadoTag";
+import { ConIcono } from "../../../shared/tabla/ConIcono";
+import type { TonoEstado } from "../../../shared/tabla/estados";
+import {
+  formatoNumero,
+  opcionesDeFiltro,
+  tiempoDeFecha,
+} from "../../../shared/formato";
+import { paleta } from "../../../theme/theme.operador";
+
+const ESTADOS: Record<string, { tono: TonoEstado; texto: string; enCurso?: boolean }> = {
+  "Ok para subir": { tono: "info", texto: "Ok para subir" },
+  "Validacion Correcta": { tono: "info", texto: "Validación correcta" },
+  "Archivos Subidos": { tono: "exito", texto: "Archivos subidos" },
+  Aguarde: { tono: "aviso", texto: "Aguarde", enCurso: true },
+};
+const CONTROLAR = { tono: "error" as const, texto: "Controlar emisión" };
+
+// Envío al centro operativo, según calcularCentroOperativo (useEmisionQuery).
+const CENTRO_OPERATIVO: Record<number, { texto: string; ayuda: string; color: string }> = {
+  1: { texto: "Enviado", ayuda: "Email enviado a centro operativo", color: paleta.exito },
+  2: { texto: "Falta envío", ayuda: "Falta envío a centro operativo", color: paleta.primario },
+  3: { texto: "Sin CO", ayuda: "No contiene centro operativo", color: paleta.textoSuave },
+};
+const REVISAR = { texto: "Revisar", ayuda: "Revisar emisión", color: paleta.error };
+
+export const estadoDeEmision = (estado: string) => ESTADOS[estado] ?? CONTROLAR;
+
+// Las opciones de filtro salen de los datos cargados.
+export const crearColumnasEmision = (filas: Emision[]): ColumnsType<Emision> => [
+  {
+    title: "ID",
+    dataIndex: "id_emision",
+    width: 76,
+    sorter: (a, b) => Number(a.id_emision) - Number(b.id_emision),
+    render: (v) => <span style={{ color: paleta.textoSuave }}>{v}</span>,
+  },
+  {
+    title: "Servicio",
+    dataIndex: "servicio",
+    width: 96,
+    filters: opcionesDeFiltro(filas, (e) => e.servicio),
+    onFilter: (v, e) => e.servicio === v,
+    render: (v) => <b style={{ fontWeight: 600 }}>{v}</b>,
+  },
+  {
+    title: "Distribuidora",
+    dataIndex: "distribuidora",
+    width: 104,
+    filters: opcionesDeFiltro(filas, (e) => e.distribuidora),
+    onFilter: (v, e) => e.distribuidora === v,
+  },
   {
     title: "Fecha",
     dataIndex: "fecha",
-    render: (v: string) => v.replace(/\s+/g, ""),
+    width: 104,
+    sorter: (a, b) => tiempoDeFecha(a.fecha) - tiempoDeFecha(b.fecha),
+    render: (v: string) => v?.replace(/\s+/g, ""),
   },
-  { title: "Comprobantes", dataIndex: "comprobantes", align: "center" },
+  {
+    title: "Comprobantes",
+    dataIndex: "comprobantes",
+    align: "right",
+    width: 124,
+    className: "celda-numero",
+    sorter: (a, b) => Number(a.comprobantes) - Number(b.comprobantes),
+    render: (v) => formatoNumero(Number(v) || 0),
+  },
   {
     title: "Estado",
-    align: "center",
+    key: "estado",
+    width: 150,
+    filters: [...new Set(filas.map((e) => estadoDeEmision(e.estado).texto))].map((t) => ({ text: t, value: t })),
+    onFilter: (v, e) => estadoDeEmision(e.estado).texto === v,
     render: (_, r) => {
-      switch (r.estado) {
-        case "Ok para subir":
-          return (
-            <CheckCircleTwoTone style={{ color: "#52c41a", fontSize: 17 }} />
-          );
-
-        case "Archivos Subidos":
-          return (
-            <CloudUploadOutlined style={{ color: "#52c41a", fontSize: 17 }} />
-          );
-        case "Validacion Correcta":
-          return (
-            <CloudUploadOutlined style={{ color: "#52c41a", fontSize: 17 }} />
-          );
-
-        case "Aguarde":
-          return <SyncOutlined style={{ color: "#faad14", fontSize: 17 }} />;
-
-        default:
-          return (
-            <CloseCircleTwoTone style={{ color: "#ff4d4f", fontSize: 17 }} />
-          );
-      }
+      const e = estadoDeEmision(r.estado);
+      return <EstadoTag tono={e.tono} texto={e.texto} enCurso={"enCurso" in e && e.enCurso} />;
     },
   },
   {
-    title: "Envio Operativo",
-    dataIndex: "comprobantes",
-    align: "center",
+    title: "Envío CO",
+    key: "centroOperativo",
+    width: 112,
     render: (_, r) => {
-      switch (r.centroOperativo) {
-        case 1:
-          return (
-            <Tooltip title={"Email enviado a centro operativo"}>
-              {" "}
-              <MailOutlined style={{ color: "#00800096", fontSize: 17 }} />{" "}
-            </Tooltip>
-          );
-
-        case 2:
-          return (
-            <Tooltip title={"Falta envio a centro operativo"}>
-              {" "}
-              <MailOutlined style={{ color: "#1a25c4", fontSize: 17 }} />
-            </Tooltip>
-          );
-        case 3:
-          return (
-            <Tooltip title={"No contiene centro Operativo"}>
-              {" "}
-              <MailOutlined style={{ color: "#383838ff", fontSize: 17 }} />{" "}
-            </Tooltip>
-          );
-
-        default:
-          return (
-            <Tooltip title={" Revisar Emision"}>
-              {" "}
-              <MailOutlined style={{ color: "#ff4d4f", fontSize: 17 }} />
-            </Tooltip>
-          );
-      }
+      const co = CENTRO_OPERATIVO[r.centroOperativo ?? 0] ?? REVISAR;
+      return <ConIcono icono={<MailOutlined />} {...co} />;
     },
   },
   {
-    title: "Envio Telegram",
-    dataIndex: "envia_telegram",
-    align: "center",
+    title: "Telegram",
+    key: "envia_telegram",
+    width: 104,
     render: (_, r) => {
-
+      const ok = r?.envia_telegram?.resultado === 0;
       return (
-        <Tooltip
-          title={
-            r?.envia_telegram?.resultado === 0
-              ? "Telegram sms enviado"
-              : "Sms no enviado"
-          }
-        >
-          <WhatsAppOutlined
-            style={{
-              fontSize: 17,
-              color:
-                r?.envia_telegram?.resultado === 0 ? "#00800096" : "#ff4d4f",
-            }}
-          />
-        </Tooltip>
+        <ConIcono
+          icono={<WhatsAppOutlined />}
+          color={ok ? paleta.exito : paleta.error}
+          texto={ok ? "Enviado" : "No enviado"}
+          ayuda={ok ? "Telegram sms enviado" : "Sms no enviado"}
+        />
       );
     },
   },

@@ -29,7 +29,7 @@ export const ListaServicios: React.FC = () => {
     <div style={{ width: "100%" }}>
       <ServiciosHeader />
 
-      <Card style={{ marginBottom: 16 }}>
+      <Card style={{ marginBottom: 16, maxWidth: 900 }}>
         <Space style={{ width: "50%" }}>
           <ClienteSelect value={cliente} onChange={setCliente} />
         </Space>
@@ -37,13 +37,13 @@ export const ListaServicios: React.FC = () => {
       {isLoading ? (
         <Skeleton active></Skeleton>
       ) : (
-        <Space  style={{ width: "70%" ,marginLeft:10 }}>
+        <div style={{ maxWidth: 900 }}>
           <ServicioTable
             onToggle={toggleServicio}
             data={data ?? []}
             isFetching={isFetching}
           />
-        </Space>
+        </div>
       )}
     </div>
   );

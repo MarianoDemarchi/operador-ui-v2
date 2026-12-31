@@ -1,10 +1,13 @@
 import { Table } from "antd";
-import { emisionColumns } from "./columns";
+import { useMemo, useState } from "react";
+import { crearColumnasEmision } from "./columns";
 import type { Emision } from "../models/emision.model";
 import { EmisionesRowExpand } from "./EmisionRow";
 import type { Cabecera } from "../models/cabecera.model";
 import { useUI } from "../../../context/UIContext";
-import "../../../table_transicion.css"
+import { TablaPanel } from "../../../shared/tabla/TablaPanel";
+import { coincide } from "../../../shared/formato";
+
 interface Props {
   data: Emision[];
   selected?: Emision;
@@ -23,19 +26,32 @@ export const EmisionesTable: React.FC<Props> = ({
   onEnviarEmail,
 }) => {
   const { showLogs } = useUI();
+  const [busqueda, setBusqueda] = useState("");
+  const filas = useMemo(() => (Array.isArray(data) ? data : []), [data]);
+  const columnas = useMemo(() => crearColumnasEmision(filas), [filas]);
+  const visibles = filas.filter((e) =>
+    coincide(busqueda, e.id_emision, e.servicio, e.distribuidora, e.proceso, e.fecha),
+  );
+
   return (
-    <div
-      className={`table-container ${showLogs ? "logs-open" : "logs-closed"}`}
+    <TablaPanel
+      total={visibles.length}
+      unidad={visibles.length === 1 ? "emisión" : "emisiones"}
+      busqueda={{
+        valor: busqueda,
+        onChange: setBusqueda,
+        placeholder: "Buscar por ID, servicio o distribuidora",
+      }}
     >
       <Table<Emision>
-        
-        scroll={{ y: !showLogs ? 600 : 400, x: "hidden" }}
+        scroll={{ y: !showLogs ? 600 : 400, x: 880 }}
         loading={isLoading || isFetching}
         pagination={false}
         rowKey="id_emision"
-        columns={emisionColumns}
-        size="large"
-        dataSource={data}
+        columns={columnas}
+        size="middle"
+        dataSource={visibles}
+        locale={{ emptyText: busqueda ? "Ninguna emisión coincide con la búsqueda" : "No hay emisiones" }}
         expandable={{
           expandedRowRender: (row) =>
             row.cabeceras ? (
@@ -47,12 +63,14 @@ export const EmisionesTable: React.FC<Props> = ({
           rowExpandable: (row) => Boolean(row.cabeceras),
         }}
         rowClassName={(r) =>
-          selected?.id_emision === r.id_emision ? "ant-table-row-selected" : ""
+          selected?.id_emision === r.id_emision
+            ? "fila-clicable fila-seleccionada"
+            : "fila-clicable"
         }
         onRow={(record) => ({
           onClick: () => onSelect?.(record),
         })}
       />
-    </div>
+    </TablaPanel>
   );
 };

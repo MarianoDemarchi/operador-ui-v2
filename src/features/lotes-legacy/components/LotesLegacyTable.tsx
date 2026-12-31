@@ -1,11 +1,16 @@
-import { Table, Tag } from "antd";
+import { Table } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import type { LoteLegacy } from "../models/lote-legacy.model";
 import { LotesRowExpand } from "./LotesLegacyRow";
 import { useUI } from "../../../context/UIContext";
-import "../../../table_transicion.css";
-import { useCallback } from "react";
-import { SyncOutlined } from "@ant-design/icons";
+import { useState } from "react";
+import { TablaPanel } from "../../../shared/tabla/TablaPanel";
+import { EstadoTag } from "../../../shared/tabla/EstadoTag";
+import { loteEnCurso, tonoDeLote } from "../../../shared/tabla/estados";
+import { coincide, formatoNumero, opcionesDeFiltro } from "../../../shared/formato";
+import { paleta } from "../../../theme/theme.operador";
+
+const num = (v: unknown) => Number(v) || 0;
 interface Props {
   data: LoteLegacy[];
   onSelect: (lote: LoteLegacy) => void;
@@ -23,40 +28,33 @@ export const LotesLegacyTable: React.FC<Props> = ({
 }) => {
   const { showLogs } = useUI();
 
-  const renderEstado = useCallback((estado: string) => {
-    const map: Record<string, string> = {
-      "Enviado OK": "green",
-      "Preparado OK": "blue",
-      "Preparado ERROR": "red",
-      Preparando: "orange",
-      Enviando: "orange",
-    };
-    return (
-      <Tag color={map[estado] ?? "default"}>
-        {estado}
-        {estado === "Enviando" || estado === "Preparando" ? (
-          <SyncOutlined spin style={{ marginLeft: 6 }} />
-        ) : (
-          ""
-        )}
-      </Tag>
-    );
-  }, []);
+  const [busqueda, setBusqueda] = useState("");
+  // Los lotes comunes de Factura Digital no se muestran, salvo los reenvíos.
+  const filas = (Array.isArray(data) ? data : []).filter(
+    (e) =>
+      !(e.descripcion?.includes("Factura Digital Comunes ") && !e.l_nombre?.includes("REENVIO")),
+  );
+  const visibles = filas.filter((l) =>
+    coincide(busqueda, l.id_lote, l.nombre, l.l_nombre, l.descripcion),
+  );
 
   const columns: ColumnsType<LoteLegacy> = [
     {
-      title: "ID Lote",
+      title: "ID lote",
       dataIndex: "id_lote",
       responsive: ["md"], // se oculta primero
       ellipsis: true,
-      width: 120,
+      width: 100,
+      render: (v) => <span style={{ color: paleta.textoSuave }}>{v}</span>,
     },
     {
       title: "Cliente",
       dataIndex: "nombre",
       responsive: ["sm"], // se oculta en mobile
       ellipsis: true,
-      width: 120,
+      width: 130,
+      filters: opcionesDeFiltro(filas, (l) => l.nombre),
+      onFilter: (v, l) => l.nombre === v,
     },
     {
       title: "Nombre",
@@ -69,76 +67,78 @@ export const LotesLegacyTable: React.FC<Props> = ({
       title: "Preparado",
       responsive: ["sm"], // visible desde tablet
       ellipsis: true,
-      width: "10%",
-
+      width: 160,
       render: (_, r) =>
         r.estado === "Preparado OK" ? r.ts_preparado : r.ts_enviado,
     },
     {
       title: "Estado",
       // 👇 siempre visible (clave UX)
-      render: (_, r) => renderEstado(r.estado),
-      width: "10%",
+      render: (_, r) => (
+        <EstadoTag tono={tonoDeLote(r.estado)} texto={r.estado} enCurso={loteEnCurso(r.estado)} />
+      ),
+      width: 160,
+      filters: opcionesDeFiltro(filas, (l) => l.estado),
+      onFilter: (v, l) => l.estado === v,
     },
     {
       title: "Mensajes",
       align: "right",
-      width: 100,
-      render: (_, r) => Number(r.mensajes ?? 0).toLocaleString("es-AR"),
+      width: 110,
+      className: "celda-numero",
+      render: (_, r) => formatoNumero(num(r.mensajes)),
     },
     {
       title: "Entregados",
       align: "right",
-      width: 100,
-      render: (_, r) => String(r.entregados ?? ""),
+      width: 110,
+      className: "celda-numero",
+      render: (_, r) => formatoNumero(num(r.entregados)),
     },
     {
       title: "Rebotados",
       align: "right",
-      width: 100,
-      render: (_, r) => String(r.rebotados ?? ""),
+      width: 110,
+      className: "celda-numero",
+      render: (_, r) => formatoNumero(num(r.rebotados)),
     },
   ];
 
   return (
-    <div
-      className={`table-container ${showLogs ? "logs-open" : "logs-closed"}`}
+    <TablaPanel
+      total={visibles.length}
+      unidad={visibles.length === 1 ? "lote" : "lotes"}
+      busqueda={{
+        valor: busqueda,
+        onChange: setBusqueda,
+        placeholder: "Buscar por ID, cliente o nombre",
+      }}
     >
-      <Table
+      <Table<LoteLegacy>
         loading={isLoading || isFetching}
         pagination={false}
         sticky
-        scroll={{ y: !showLogs ? 700 : 400, x: "hidden" }}
+        size="middle"
+        scroll={{ y: !showLogs ? 700 : 400, x: 900 }}
         rowKey="id_lote"
         columns={columns}
-        dataSource={data?.filter(
-    (e) =>
-      !(e.descripcion?.includes("Factura Digital Comunes ") && !e.l_nombre?.includes("REENVIO"))
-  )}        expandable={{
+        dataSource={visibles}
+        locale={{ emptyText: busqueda ? "Ningún lote coincide con la búsqueda" : "No hay lotes" }}
+        expandable={{
           expandedRowRender: (row) => <LotesRowExpand lote={row} />,
           rowExpandable: (row) => row.estado !== "Enviado OK",
         }}
-        rowClassName={(r) => {
-          const classes: string[] = [];
-
-          if (selected?.id_lote === r.id_lote) {
-            classes.push("ant-table-row-selected");
-          }
-
-          if (r.estado === "Preparado OK") {
-            classes.push("row-ok");
-          }
-
-          if (r.estado === "Error") {
-            classes.push("row-error");
-          }
-
-          return classes.join(" ");
-        }}
+        rowClassName={(r) =>
+          [
+            "fila-clicable",
+            selected?.id_lote === r.id_lote ? "fila-seleccionada" : "",
+            r.estado === "Error" || r.estado === "Preparado ERROR" ? "fila-alerta" : "",
+          ].join(" ")
+        }
         onRow={(record) => ({
           onClick: () => onSelect(record),
         })}
       />
-    </div>
+    </TablaPanel>
   );
 };

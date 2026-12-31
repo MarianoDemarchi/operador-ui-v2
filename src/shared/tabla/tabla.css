@@ -1,0 +1,30 @@
+/* Grillas del portal (MAN-1100). Lo que no se puede con tokens del tema. */
+.tabla-panel .ant-table-wrapper .ant-table {
+  border-radius: 0;
+}
+.tabla-panel .ant-table-thead > tr > th {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tabla-panel .ant-table-tbody > tr.fila-clicable {
+  cursor: pointer;
+}
+.tabla-panel .ant-table-tbody > tr.fila-bloqueada {
+  cursor: not-allowed;
+}
+.tabla-panel .ant-table-tbody > tr.fila-seleccionada > td {
+  background: #e6f0ff !important;
+}
+.tabla-panel .ant-table-tbody > tr.fila-seleccionada > td:first-child {
+  box-shadow: inset 3px 0 0 #1f4aa8;
+}
+.tabla-panel .ant-table-tbody > tr.fila-alerta > td:first-child {
+  box-shadow: inset 3px 0 0 #d32f2f;
+}
+.tabla-panel .celda-numero {
+  font-variant-numeric: tabular-nums;
+}
+.tabla-panel .ant-table-placeholder .ant-empty {
+  margin: 24px 0;
+}

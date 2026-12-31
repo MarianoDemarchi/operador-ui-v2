@@ -29,10 +29,9 @@ export const Tareas: React.FC = () => {
       ) : (
         <Row gutter={[16, 16]}>
           {/* Tabla */}
-          <Col
-            xs={24} // móvil: ocupa toda la fila
-            md={21} // tablet/desktop: 2/3 del ancho
-          >
+          {/* La tabla toma el ancho libre y la acción va a su derecha;
+              en pantallas angostas pasa debajo. */}
+          <Col flex="1 1 600px" style={{ minWidth: 0 }}>
             <TareaTable
               onSelect={selection.toggle}
               data={data ?? []}
@@ -42,11 +41,7 @@ export const Tareas: React.FC = () => {
           </Col>
 
           {/* Acciones */}
-          <Col
-            xs={24} // móvil: ocupa toda la fila (debajo de la tabla)
-            md={1} // desktop: 1/3 del ancho
-            style={{ display: "flex", justifyContent: "flex-start" }}
-          >
+          <Col flex="0 0 auto" style={{ display: "flex", justifyContent: "flex-start" }}>
             <TareasAcciones
               canReenvio={selection.canReenvio}
               onEnviar={() => actions.reenvio.mutate(selected)}

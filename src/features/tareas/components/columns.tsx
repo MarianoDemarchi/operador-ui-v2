@@ -1,99 +1,60 @@
 import type { ColumnsType } from "antd/es/table";
 import type { Tarea } from "../models/tarea.model";
+import { EstadoTag } from "../../../shared/tabla/EstadoTag";
+import { opcionesDeFiltro, tiempoDeFecha } from "../../../shared/formato";
+import { paleta } from "../../../theme/theme.operador";
 
-export const tareaColumns: ColumnsType<Tarea> = [
+// Un tiempo negativo («-…») está en plazo: la tarea no se puede accionar todavía.
+// Uno positivo está excedido y es la que se puede seleccionar para reenviar.
+export const tareaExcedida = (t: Tarea): boolean =>
+  !String(t.tiempo_excedido ?? "").startsWith("-");
+
+export const crearColumnasTarea = (filas: Tarea[]): ColumnsType<Tarea> => [
   {
-    width: 100,
+    title: "Tiempo",
+    key: "tiempo_excedido",
+    width: 130,
+    filters: [
+      { text: "Excedidas", value: "excedida" },
+      { text: "En plazo", value: "plazo" },
+    ],
+    onFilter: (v, t) => (v === "excedida") === tareaExcedida(t),
+    render: (_, t) =>
+      tareaExcedida(t) ? (
+        <EstadoTag tono="error" texto={`Excedida ${t.tiempo_excedido ?? ""}`.trim()} />
+      ) : (
+        <EstadoTag tono="neutro" texto="En plazo" />
+      ),
+  },
+  {
     title: "Cliente",
     dataIndex: "nombre",
-    key: "nombre",
-    render: (text, record) =>
-      record.tiempo_excedido.charAt(0) === "-" ? (
-        <span>{text}</span>
-      ) : (
-        <span style={{ color: "red" }}>{text}</span>
-      ),
+    width: 130,
+    ellipsis: true,
+    filters: opcionesDeFiltro(filas, (t) => t.nombre),
+    onFilter: (v, t) => t.nombre === v,
   },
+  { title: "Servicio", dataIndex: "descripcion", width: 170, ellipsis: true },
   {
-    width: 250,
-
-    title: "Servicio",
-    dataIndex: "descripcion",
-    key: "descripcion",
-    render: (text, record) =>
-      record.tiempo_excedido.charAt(0) === "-" ? (
-        <span>{text}</span>
-      ) : (
-        <span style={{ color: "red" }}>{text}</span>
-      ),
-  },
-  {
-    width: 100,
-
     title: "ID lote",
     dataIndex: "id_lote",
-    key: "id_lote",
-    render: (text, record) =>
-      record.tiempo_excedido.charAt(0) === "-" ? (
-        <span>{text}</span>
-      ) : (
-        <span style={{ color: "red" }}>{text}</span>
-      ),
+    width: 90,
+    render: (v) => <span style={{ color: paleta.textoSuave }}>{v}</span>,
   },
-  {
-    title: "Nombre",
-    dataIndex: "l_nombre",
-    key: "l_nombre",
-    render: (text, record) =>
-      record.tiempo_excedido.charAt(0) === "-" ? (
-        <span>{text}</span>
-      ) : (
-        <span style={{ color: "red" }}>{text}</span>
-      ),
-  },
+  { title: "Nombre", dataIndex: "l_nombre", width: 170, ellipsis: true },
   {
     title: "Enviado",
     dataIndex: "ts_enviado",
-    key: "ts_enviado",
-    render: (text, record) =>
-      record.tiempo_excedido.charAt(0) === "-" ? (
-        <span>{text}</span>
-      ) : (
-        <span style={{ color: "red" }}>{text}</span>
-      ),
+    width: 150,
+    sorter: (a, b) => tiempoDeFecha(a.ts_enviado) - tiempoDeFecha(b.ts_enviado),
   },
   {
-    title: "Accion Pendiente",
+    title: "Acción pendiente",
     dataIndex: "accion_pendiente",
-    key: "accion_pendiente",
-    render: (text, record) =>
-      record.tiempo_excedido.charAt(0) === "-" ? (
-        <span>{text}</span>
-      ) : (
-        <span style={{ color: "red" }}>{text}</span>
-      ),
+    width: 170,
+    filters: opcionesDeFiltro(filas, (t) => t.accion_pendiente),
+    onFilter: (v, t) => t.accion_pendiente === v,
+    render: (v) => <b style={{ fontWeight: 600 }}>{v}</b>,
   },
-  {
-    title: "Detalle",
-    dataIndex: "detalle",
-    key: "detalle",
-    render: (text, record) =>
-      record.tiempo_excedido.charAt(0) === "-" ? (
-        <span>{text}</span>
-      ) : (
-        <span style={{ color: "red" }}>{text}</span>
-      ),
-  },
-  {
-    width: 120,
-    title: "Tiempo Excedido",
-    dataIndex: "tiempo_excedido",
-    key: "tiempo_excedido",
-    render: (text, record) =>
-      record.tiempo_excedido.charAt(0) === "-" ? (
-        <span>{text}</span>
-      ) : (
-        <span style={{ color: "red" }}>{text}</span>
-      ),
-  },
+  { title: "Detalle", dataIndex: "detalle", ellipsis: true },
 ];

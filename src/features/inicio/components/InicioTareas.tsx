@@ -2,6 +2,7 @@ import { Card, Empty, Skeleton, Tag } from "antd";
 import { Link } from "react-router-dom";
 import type { Tarea } from "../../tareas/models/tarea.model";
 import { paleta } from "../../../theme/theme.operador";
+import { tareaExcedida } from "../../tareas/components/columns";
 
 const MAX_TAREAS = 4;
 
@@ -30,7 +31,7 @@ export const InicioTareas: React.FC<{ tareas: Tarea[]; cargando: boolean }> = ({
               </div>
               <div style={{ fontSize: 12, color: paleta.textoSuave }}>
                 {t.accion_pendiente}
-                {t.tiempo_excedido ? ` · excedido ${t.tiempo_excedido}` : ""}
+                {tareaExcedida(t) && t.tiempo_excedido ? ` · excedida ${t.tiempo_excedido}` : " · en plazo"}
               </div>
             </div>
           </li>

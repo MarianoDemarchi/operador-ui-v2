@@ -65,7 +65,6 @@ export const ListaEmisionesPapel = () => {
             style={{
               display: "flex",
               justifyContent: "flex-start",
-              marginTop: 30,
             }}
           >
             <EmisionActions
