@@ -20,3 +20,7 @@ export const tonoDeLote = (estado: string): TonoEstado => {
 
 export const loteEnCurso = (estado: string) =>
   estado === "Preparando" || estado === "Enviando";
+
+// Los ID de lote pueden ser muy largos: se muestran el principio y el final.
+export const abreviarId = (id: string, max = 10): string =>
+  id.length <= max ? id : `${id.slice(0, 5)}…${id.slice(-4)}`;

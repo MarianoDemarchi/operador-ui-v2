@@ -1,4 +1,5 @@
 import { Card, Empty, Skeleton } from "antd";
+import { abreviarId } from "../../../shared/tabla/estados";
 import { WarningOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
 import type { Anomalia } from "../hooks/useAnomalias";
@@ -49,10 +50,13 @@ export const InicioAnomalias: React.FC<{
               <WarningOutlined style={{ color: paleta.error }} aria-hidden="true" />
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ fontWeight: 600, fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {a.nombre_lote ?? `Lote ${a.id_lote}`}
+                  {a.nombre_lote ?? `Lote ${abreviarId(String(a.id_lote ?? ""))}`}
                 </div>
-                <div style={{ fontSize: 12, color: paleta.textoSuave }}>
-                  {a.cliente} · lote {a.id_lote}
+                <div
+                  title={String(a.id_lote ?? "")}
+                  style={{ fontSize: 12, color: paleta.textoSuave, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+                >
+                  {a.cliente} · lote {abreviarId(String(a.id_lote ?? ""))}
                 </div>
               </div>
               <div style={{ textAlign: "right", fontSize: 12 }}>

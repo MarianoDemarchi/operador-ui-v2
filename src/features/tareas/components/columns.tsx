@@ -1,8 +1,8 @@
 import type { ColumnsType } from "antd/es/table";
+import { IdCelda } from "../../../shared/tabla/IdCelda";
 import type { Tarea } from "../models/tarea.model";
 import { EstadoTag } from "../../../shared/tabla/EstadoTag";
 import { opcionesDeFiltro, tiempoDeFecha } from "../../../shared/formato";
-import { paleta } from "../../../theme/theme.operador";
 
 // Un tiempo negativo («-…») está en plazo: la tarea no se puede accionar todavía.
 // Uno positivo está excedido y es la que se puede seleccionar para reenviar.
@@ -38,14 +38,15 @@ export const crearColumnasTarea = (filas: Tarea[]): ColumnsType<Tarea> => [
   {
     title: "ID lote",
     dataIndex: "id_lote",
-    width: 90,
-    render: (v) => <span style={{ color: paleta.textoSuave }}>{v}</span>,
+    width: 120,
+    render: (v) => <IdCelda id={v} />,
   },
   { title: "Nombre", dataIndex: "l_nombre", width: 170, ellipsis: true },
   {
     title: "Enviado",
     dataIndex: "ts_enviado",
-    width: 150,
+    width: 160,
+    render: (v) => <span style={{ whiteSpace: "nowrap" }}>{v}</span>,
     sorter: (a, b) => tiempoDeFecha(a.ts_enviado) - tiempoDeFecha(b.ts_enviado),
   },
   {

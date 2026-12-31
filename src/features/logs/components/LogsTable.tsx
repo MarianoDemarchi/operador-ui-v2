@@ -1,4 +1,5 @@
 import { Table, Tag, Typography } from "antd";
+import { IdCelda } from "../../../shared/tabla/IdCelda";
 import type { ColumnsType } from "antd/es/table";
 import type { LogLote } from "../models/log.model";
 import { useEffect, useMemo, useRef } from "react";
@@ -30,13 +31,12 @@ export const LogLotesTable: React.FC<Props> = ({ data, loading }) => {
         title: "ID Lote",
         dataIndex: "id_lote",
         key: "id_lote",
-        width: 90,
+        width: 120,
         render: (_, record) => (
-          <Typography.Text
-            type={record.nivel === "error" ? "danger" : "secondary"}
-          >
-            {record.id_lote}
-          </Typography.Text>
+          <IdCelda
+            id={record.id_lote}
+            color={record.nivel === "error" ? "#D32F2F" : undefined}
+          />
         ),
       },
       {

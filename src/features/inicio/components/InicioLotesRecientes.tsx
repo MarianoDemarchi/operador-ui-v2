@@ -1,4 +1,5 @@
 import { Card, Table, Tag, Typography } from "antd";
+import { abreviarId } from "../../../shared/tabla/estados";
 import type { ColumnsType } from "antd/es/table";
 import { Link } from "react-router-dom";
 import type { Lote } from "../../lotes/models/lote.model";
@@ -24,8 +25,8 @@ const columnas: ColumnsType<Lote> = [
     render: (nombre: string, l) => (
       <span style={{ display: "flex", flexDirection: "column", lineHeight: 1.35, minWidth: 0 }}>
         <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{nombre}</span>
-        <Text type="secondary" style={{ fontSize: 12 }}>
-          {l.id_lote} · {l.nombre}
+        <Text type="secondary" style={{ fontSize: 12 }} ellipsis={{ tooltip: `${l.id_lote} · ${l.nombre}` }}>
+          {abreviarId(String(l.id_lote ?? ""))} · {l.nombre}
         </Text>
       </span>
     ),

@@ -1,4 +1,5 @@
 import { Table } from "antd";
+import { IdCelda } from "../../../shared/tabla/IdCelda";
 import type { Lote } from "../models/lote.model";
 import React, { useCallback, useMemo, useState } from "react";
 import { LoteArchivosTable } from "./LotesArchivosTable";
@@ -43,13 +44,13 @@ export const LotesTable: React.FC<{ data: Lote[]; isFetching: boolean }> =
         {
           title: "ID lote",
           dataIndex: "id_lote",
-          width: 90,
-          render: (v) => <span style={{ color: paleta.textoSuave }}>{v}</span>,
+          width: 120,
+          render: (v) => <IdCelda id={v} />,
         },
         {
           title: "Cliente",
           dataIndex: "nombre",
-          width: 120,
+          width: 110,
           ellipsis: true,
           filters: opcionesDeFiltro(filas, (l) => l.nombre),
           onFilter: (v, l) => l.nombre === v,
@@ -68,7 +69,8 @@ export const LotesTable: React.FC<{ data: Lote[]; isFetching: boolean }> =
         {
           title: "Enviado",
           dataIndex: "ts_enviado",
-          width: 140,
+          width: 160,
+          render: (v) => <span style={{ whiteSpace: "nowrap" }}>{v}</span>,
           sorter: (a, b) => tiempoDeFecha(a.ts_enviado) - tiempoDeFecha(b.ts_enviado),
           defaultSortOrder: "descend",
         },

@@ -1,4 +1,5 @@
 import { Table } from "antd";
+import { IdCelda } from "../../../shared/tabla/IdCelda";
 import type { ColumnsType } from "antd/es/table";
 import type { LoteLegacy } from "../models/lote-legacy.model";
 import { LotesRowExpand } from "./LotesLegacyRow";
@@ -8,7 +9,6 @@ import { TablaPanel } from "../../../shared/tabla/TablaPanel";
 import { EstadoTag } from "../../../shared/tabla/EstadoTag";
 import { loteEnCurso, tonoDeLote } from "../../../shared/tabla/estados";
 import { coincide, formatoNumero, opcionesDeFiltro } from "../../../shared/formato";
-import { paleta } from "../../../theme/theme.operador";
 
 const num = (v: unknown) => Number(v) || 0;
 interface Props {
@@ -43,9 +43,8 @@ export const LotesLegacyTable: React.FC<Props> = ({
       title: "ID lote",
       dataIndex: "id_lote",
       responsive: ["md"], // se oculta primero
-      ellipsis: true,
-      width: 100,
-      render: (v) => <span style={{ color: paleta.textoSuave }}>{v}</span>,
+      width: 120,
+      render: (v) => <IdCelda id={v} />,
     },
     {
       title: "Cliente",
