@@ -1,53 +1,125 @@
-import { Layout, Menu } from "antd";
+import { Layout, Menu, Button } from "antd";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { sidebarItems } from "./menu.data";
 import { mapMenuToAntdItems } from "./menu.mapper";
+import type { AppMenuItem } from "./menu.model";
+import { useTareaQuery } from "../features/tareas/hooks/useTareaQuery";
+import { paleta } from "../theme/theme.operador";
 
 const { Sider } = Layout;
+
+const Contador = ({ valor }: { valor: number }) => (
+  <span
+    aria-label={`${valor} pendientes`}
+    style={{
+      marginLeft: 8,
+      background: "#ED6C02",
+      color: "#fff",
+      fontSize: 11,
+      fontWeight: 600,
+      lineHeight: "18px",
+      borderRadius: 9,
+      padding: "0 7px",
+    }}
+  >
+    {valor}
+  </span>
+);
 
 const Sidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(false);
+  const { data: tareas } = useTareaQuery();
 
-  console.log(location.pathname);
+  const seleccionado =
+    sidebarItems.find((i) => location.pathname.startsWith(i.direction))
+      ?.direction ?? location.pathname;
+
+  const etiqueta = (item: AppMenuItem) => {
+    const valor = item.contador === "tareas" ? (tareas?.length ?? 0) : 0;
+    if (!valor) return item.label;
+    return (
+      <span style={{ display: "inline-flex", alignItems: "center" }}>
+        {item.label}
+        {!collapsed && <Contador valor={valor} />}
+      </span>
+    );
+  };
+
   return (
     <Sider
-      style={{ background: " #001529" }}
-      width={200}
+      width={232}
+      collapsedWidth={72}
+      breakpoint="lg"
       collapsible
       collapsed={collapsed}
-      trigger={null} // desactiva el trigger por defecto
+      onBreakpoint={(roto) => setCollapsed(roto)}
+      trigger={null}
+      style={{ position: "sticky", top: 0, height: "100vh", overflow: "auto" }}
     >
-      {/* Header / Trigger personalizado */}
-      <div
-        style={{
-          height: 48,
-          margin: 16,
-          background: "rgba(255, 255, 255, .2)",
-          borderRadius: 6,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: collapsed ? "center" : "space-between",
-          padding: "0 12px",
-          color: "#fff",
-          cursor: "pointer",
-        }}
-        onClick={() => setCollapsed(!collapsed)}
-      >
-        {!collapsed && <span>Mando Operador</span>}
-        {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-      </div>
+      <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            padding: collapsed ? "20px 0" : "20px 20px",
+            justifyContent: collapsed ? "center" : "flex-start",
+          }}
+        >
+          <div
+            aria-hidden="true"
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 8,
+              background: paleta.primario,
+              color: "#fff",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontWeight: 700,
+              flexShrink: 0,
+            }}
+          >
+            M
+          </div>
+          {!collapsed && (
+            <span style={{ color: "#fff", fontWeight: 600, fontSize: 15 }}>
+              Mando Operador
+            </span>
+          )}
+        </div>
 
-      <Menu
-        theme="dark"
-        mode="inline"
-        selectedKeys={[location.pathname]}
-        onClick={({ key }) => navigate(key)}
-        items={mapMenuToAntdItems(sidebarItems)}
-      />
+        <Menu
+          theme="dark"
+          mode="inline"
+          selectedKeys={[seleccionado]}
+          onClick={({ key }) => navigate(key)}
+          items={mapMenuToAntdItems(sidebarItems, etiqueta)}
+          style={{ borderInlineEnd: 0, flex: 1 }}
+        />
+
+        <div
+          style={{
+            borderTop: `1px solid ${paleta.menuBorde}`,
+            padding: 12,
+            display: "flex",
+            justifyContent: collapsed ? "center" : "flex-end",
+          }}
+        >
+          <Button
+            type="text"
+            aria-label={collapsed ? "Expandir menú" : "Colapsar menú"}
+            icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+            onClick={() => setCollapsed(!collapsed)}
+            style={{ color: paleta.menuTexto }}
+          />
+        </div>
+      </div>
     </Sider>
   );
 };

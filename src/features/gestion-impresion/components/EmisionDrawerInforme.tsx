@@ -9,9 +9,11 @@ interface Props {
   open: boolean;
   onClose: () => void;
   fila?: Emision | null;
+  // Tipo con el que abre (Inicio abre directo en rebotes o LDC). Por defecto, Seguimiento.
+  tipoInicial?: TipoInforme;
 }
 
-type TipoInforme = "seguimiento" | "rebotes" | "ldc";
+export type TipoInforme = "seguimiento" | "rebotes" | "ldc";
 
 const TIPOS: { value: TipoInforme; label: string }[] = [
   { value: "seguimiento", label: "Seguimiento" },
@@ -20,12 +22,16 @@ const TIPOS: { value: TipoInforme; label: string }[] = [
 ];
 
 // «Informe» agrupa todos los informes: primero se elige el tipo y debajo
-// aparece su formulario. Al cerrar se destruye el contenido y vuelve a Seguimiento.
-export const EmisionDrawerInforme: React.FC<Props> = ({ open, onClose }) => {
-  const [tipo, setTipo] = useState<TipoInforme>("seguimiento");
+// aparece su formulario. Al cerrar se destruye el contenido y vuelve al tipo inicial.
+export const EmisionDrawerInforme: React.FC<Props> = ({
+  open,
+  onClose,
+  tipoInicial = "seguimiento",
+}) => {
+  const [tipo, setTipo] = useState<TipoInforme>(tipoInicial);
 
   const cerrar = () => {
-    setTipo("seguimiento");
+    setTipo(tipoInicial);
     onClose();
   };
 

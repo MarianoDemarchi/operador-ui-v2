@@ -1,19 +1,22 @@
 import {
-  DatabaseOutlined,
+  DashboardOutlined,
+  SendOutlined,
+  CheckSquareOutlined,
   FileTextOutlined,
+  PrinterOutlined,
   SettingOutlined,
-  AppstoreOutlined,
-  ProfileOutlined,
-  MonitorOutlined,
+  DesktopOutlined,
+  LineChartOutlined,
 } from "@ant-design/icons";
 import type { ReactNode } from "react";
 
 export const menuIconMap: Record<string, ReactNode> = {
-  lotes: <DatabaseOutlined />,
-  tareas: <ProfileOutlined />,
+  inicio: <DashboardOutlined />,
+  lotes: <SendOutlined />,
+  tareas: <CheckSquareOutlined />,
   reportes: <FileTextOutlined />,
-  generacionPapel: <AppstoreOutlined />,
+  generacionPapel: <PrinterOutlined />,
   servicios: <SettingOutlined />,
-  portales: <AppstoreOutlined />,
-  monitoreo: <MonitorOutlined />,
+  portales: <DesktopOutlined />,
+  monitoreo: <LineChartOutlined />,
 };

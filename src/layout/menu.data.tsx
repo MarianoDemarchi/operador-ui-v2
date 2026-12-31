@@ -1,11 +1,23 @@
 import type { AppMenuItem } from "./menu.model";
 
 export const sidebarItems: AppMenuItem[] = [
+  {
+    id: 0,
+    label: "Inicio",
+    direction: "/inicio",
+    icon: "inicio",
+  },
+  {
+    id: 4,
+    label: "Generación papel",
+    direction: "/generacionPapel",
+    icon: "generacionPapel",
+  },
   // «Envios Legacy» (/lotes) queda oculto: crear y cargar lotes se hace
   // desde Envíos V2. La ruta sigue existiendo para acceso directo.
   {
     id: 1,
-    label: "Envios",
+    label: "Envíos",
     direction: "/lotesV2",
     icon: "lotes",
   },
@@ -14,18 +26,7 @@ export const sidebarItems: AppMenuItem[] = [
     label: "Tareas",
     direction: "/tareas",
     icon: "tareas",
-  },
-  // {
-  //   id: 3,
-  //   label: "Reportes",
-  //   direction: "/reportes",
-  //   icon: "reportes",
-  // },
-  {
-    id: 4,
-    label: "Generacion Papel",
-    direction: "/generacionPapel",
-    icon: "generacionPapel",
+    contador: "tareas",
   },
   {
     id: 6,
@@ -34,15 +35,24 @@ export const sidebarItems: AppMenuItem[] = [
     icon: "servicios",
   },
   {
+    id: 7,
+    label: "Monitoreo",
+    direction: "/monitoreo",
+    icon: "monitoreo",
+  },
+  {
     id: 5,
     label: "Portales",
     direction: "/portales",
     icon: "portales",
   },
-    {
-    id: 5,
-    label: "Monitoreo",
-    direction: "/monitoreo",
-    icon: "monitoreo",
-  },
 ];
+
+// Título de la sección para el encabezado, por ruta.
+export const tituloDeRuta = (pathname: string): string => {
+  if (pathname.startsWith("/lotes") && !pathname.startsWith("/lotesV2")) {
+    return "Envíos legacy";
+  }
+  const item = sidebarItems.find((i) => pathname.startsWith(i.direction));
+  return item?.label ?? "Mando Operador";
+};
