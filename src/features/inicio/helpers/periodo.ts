@@ -11,9 +11,9 @@ export const PERIODOS: { value: Periodo; label: string }[] = [
 // Las APIs devuelven fechas como «DD/MM/AAAA[ HH:MM[:SS]]» (lotes) o con
 // espacios sueltos (emisiones); se acepta también ISO «AAAA-MM-DD…».
 // Devuelve null si no se puede leer: esa fila no suma a los indicadores.
-export const parseFecha = (texto?: string | null): Date | null => {
-  if (!texto) return null;
-  const limpio = texto.trim().replace(/\s*\/\s*/g, "/");
+export const parseFecha = (texto?: unknown): Date | null => {
+  if (texto === null || texto === undefined || texto === "") return null;
+  const limpio = String(texto).trim().replace(/\s*\/\s*/g, "/");
 
   const dmy = limpio.match(
     /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/,
@@ -46,13 +46,18 @@ export const inicioDelPeriodo = (periodo: Periodo, ahora = new Date()): Date => 
 };
 
 export const enPeriodo = (
-  texto: string | undefined | null,
+  texto: unknown,
   periodo: Periodo,
   ahora = new Date(),
 ): boolean => {
   const fecha = parseFecha(texto);
   return fecha !== null && fecha >= inicioDelPeriodo(periodo, ahora);
 };
+
+// Las respuestas de las APIs se tipan con `as`; si una no trae una lista
+// (error del backend, otra forma), se trata como vacía en vez de romper la página.
+export const comoLista = <T,>(valor: unknown): T[] =>
+  Array.isArray(valor) ? (valor as T[]) : [];
 
 const numero = new Intl.NumberFormat("es-AR");
 export const formatoNumero = (n: number): string => numero.format(n);

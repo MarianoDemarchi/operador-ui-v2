@@ -25,7 +25,8 @@ interface ApiResponse {
 
 export const Monitoreo  = () =>  {
   const { data, refetch, isFetching } = useQuery<ApiResponse>({
-    queryKey: ["lotes"],
+    // Clave propia: ["lotes"] es la lista de Envíos y se pisaban las cachés (MAN-1100).
+    queryKey: ["monitoreo", "lotes"],
     queryFn: MonitoreoApi.getAll,
     refetchInterval: 30000,
     refetchOnWindowFocus: false,

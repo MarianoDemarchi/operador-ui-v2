@@ -4,9 +4,14 @@ import { useState } from "react";
 import { useEmisionesQuery } from "../../gestion-impresion/hooks/useEmisionQuery";
 import { useLotesQuery } from "../../lotes/hooks/useLotesQuery";
 import { useTareaQuery } from "../../tareas/hooks/useTareaQuery";
-import { esAlerta, useAnomalias } from "../hooks/useAnomalias";
+import { esAlerta, useAnomalias, type Anomalia } from "../hooks/useAnomalias";
+import type { Emision } from "../../gestion-impresion/models/emision.model";
+import type { Lote } from "../../lotes/models/lote.model";
+import type { Tarea } from "../../tareas/models/tarea.model";
+import { InicioSeccion } from "../components/InicioSeccion";
 import {
   PERIODOS,
+  comoLista,
   enPeriodo,
   formatoNumero,
   formatoPorcentaje,
@@ -33,10 +38,11 @@ export const Inicio: React.FC = () => {
   const tareasQ = useTareaQuery();
   const anomaliasQ = useAnomalias();
 
-  const emisiones = (emisionesQ.data ?? []).filter((e) => enPeriodo(e.fecha, periodo));
-  const lotes = (lotesQ.data ?? []).filter((l) => enPeriodo(l.ts_enviado, periodo));
-  const tareas = tareasQ.data ?? [];
-  const alertas = (anomaliasQ.data ?? []).filter(esAlerta);
+  const todosLosLotes = comoLista<Lote>(lotesQ.data);
+  const emisiones = comoLista<Emision>(emisionesQ.data).filter((e) => enPeriodo(e.fecha, periodo));
+  const lotes = todosLosLotes.filter((l) => enPeriodo(l.ts_enviado, periodo));
+  const tareas = comoLista<Tarea>(tareasQ.data);
+  const alertas = comoLista<Anomalia>(anomaliasQ.data).filter(esAlerta);
 
   const comprobantes = emisiones.reduce((s, e) => s + (Number(e.comprobantes) || 0), 0);
   const esperan = emisiones.filter((e) => ESPERAN_ACCION.includes(e.estado)).length;
@@ -110,25 +116,37 @@ export const Inicio: React.FC = () => {
         />
       </div>
 
-      <InicioIndicadores indicadores={indicadores} />
+      <InicioSeccion nombre="Indicadores">
+        <InicioIndicadores indicadores={indicadores} />
+      </InicioSeccion>
 
       <Row gutter={[20, 20]}>
         <Col xs={24} xl={16}>
-          <InicioEmisionesPorEstado emisiones={emisiones} cargando={emisionesQ.isLoading} />
+          <InicioSeccion nombre="Emisiones papel por estado">
+            <InicioEmisionesPorEstado emisiones={emisiones} cargando={emisionesQ.isLoading} />
+          </InicioSeccion>
         </Col>
         <Col xs={24} xl={8}>
-          <InicioAnomalias
-            anomalias={alertas}
-            cargando={anomaliasQ.isLoading}
-            conError={anomaliasQ.isError}
-          />
+          <InicioSeccion nombre="Anomalías de envío">
+            <InicioAnomalias
+              anomalias={alertas}
+              cargando={anomaliasQ.isLoading}
+              conError={anomaliasQ.isError}
+            />
+          </InicioSeccion>
         </Col>
         <Col xs={24} xl={16}>
-          <InicioLotesRecientes lotes={lotesQ.data ?? []} cargando={lotesQ.isLoading} />
+          <InicioSeccion nombre="Lotes de envío recientes">
+            <InicioLotesRecientes lotes={todosLosLotes} cargando={lotesQ.isLoading} />
+          </InicioSeccion>
         </Col>
         <Col xs={24} xl={8} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <InicioTareas tareas={tareas} cargando={tareasQ.isLoading} />
-          <InicioInformes />
+          <InicioSeccion nombre="Tareas pendientes">
+            <InicioTareas tareas={tareas} cargando={tareasQ.isLoading} />
+          </InicioSeccion>
+          <InicioSeccion nombre="Informes">
+            <InicioInformes />
+          </InicioSeccion>
         </Col>
       </Row>
     </div>

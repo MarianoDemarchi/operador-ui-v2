@@ -25,15 +25,25 @@ export const useAnomalias = () =>
     refetchOnWindowFocus: false,
     select: (resp) => {
       if (!resp?.data?.body) return [];
-      // El body viene con doble stringify.
-      const parsed = JSON.parse(JSON.parse(resp.data.body));
-      const porBase: Record<string, Omit<Anomalia, "cliente">[]> =
-        parsed?.data ?? {};
+      // El body viene con doble stringify; si cambia de forma, sin anomalías.
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(JSON.parse(resp.data.body));
+      } catch {
+        return [];
+      }
+      const porBase = ((parsed as { data?: unknown })?.data ?? {}) as Record<
+        string,
+        unknown
+      >;
       return Object.entries(porBase).flatMap(([base, lotes]) =>
-        lotes.map((l) => ({ ...l, cliente: base.split("-")[1] ?? base })),
+        (Array.isArray(lotes) ? lotes : []).map((l) => ({
+          ...(l as Omit<Anomalia, "cliente">),
+          cliente: base.split("-")[1] ?? base,
+        })),
       );
     },
   });
 
 export const esAlerta = (a: Anomalia): boolean =>
-  Boolean(a.alerta) && a.alerta!.toLowerCase() !== "ok";
+  Boolean(a.alerta) && String(a.alerta).toLowerCase() !== "ok";
