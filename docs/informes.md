@@ -1,11 +1,11 @@
-# Informe de rebotes
+# Informes de Generación Papel
 
-Historia: MAN-1075.
+Historias: MAN-1075 (rebotes); hojas LDC y carátulas (MAN-1098).
 
 «Informe», en las acciones de Generación Papel (`/generacionPapel`), abre
 `EmisionDrawerInforme`. Primero se elige el **tipo de informe** y debajo aparece su
-formulario: «Seguimiento» (`EmisionInforme`, el envío existente) o «Rebotes de
-facturas» (`EmisionInformeRebotes`). Al cerrar el drawer vuelve a Seguimiento.
+formulario: «Seguimiento» (`EmisionInforme`, el envío existente), «Rebotes de
+facturas» (`EmisionInformeRebotes`) o «Hojas LDC y carátulas» (`EmisionInformeLdc`). Al cerrar el drawer vuelve a Seguimiento.
 
 Los dos formularios comparten estructura: texto explicativo, campos a todo el ancho,
 botones abajo a la derecha («Cerrar» y la acción principal), aviso verde con el
@@ -61,6 +61,26 @@ JSON. `InformesApi` parsea `body` y, si `statusCode` no es 200, lanza `InformeEr
 
 Tipos en `features/gestion-impresion/models/informe-rebotes.model.ts`; mutaciones en
 `hooks/useInformeRebotes.ts` con feedback `informeDescarga` e `informeMail`.
+
+## Hojas LDC y carátulas
+
+Para sacar todos los meses el dato del centro de impresión sin correr la query a
+mano. Módulo `src/helpers/informe_ldc.py` de la misma Lambda; ver su README.
+
+- Filtros: rango de fechas (obligatorio, hasta un año), distribuidora (Todas, Centro,
+  Cuyo) y servicios (uno o varios de FAC, FAR, AVD, NOT, AVR; vacío = todos).
+- El CSV trae el período, el **detalle por día y cabecera** (facturas, hojas LDC,
+  carátulas y facturas no impresas) y el **resumen del período por servicio** con la
+  fila `Total`. El mail lleva el resumen en el cuerpo y el CSV adjunto.
+- Mismos botones y comportamiento que Rebotes; el aviso muestra los totales y el
+  resumen por servicio.
+
+Pedido: igual que rebotes con `informe: "ldc"` y `servicios` (lista; `[]` = todos).
+Respuestas 200: como rebotes, pero en lugar de `total_rebotes` traen
+`resumen: [{distribuidora, servicio, facturas, ldc, caratulas, facturas_noimp}]` y
+`totales: {facturas, ldc, caratulas, facturas_noimp}`; `filas` cuenta las filas del
+detalle. Tipos en `models/informe-ldc.model.ts`; mutaciones en
+`hooks/useInformeLdc.ts` (`InformesApi.ldcDescargar` / `ldcEmail`).
 
 ## Comprobación manual
 
