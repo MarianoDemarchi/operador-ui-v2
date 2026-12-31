@@ -96,7 +96,7 @@ export const porcentajeDe = (parte: unknown, total: unknown): string => {
 };
 
 // Rebote alto: desde este porcentaje de mensajes rebotados la fila avisa.
-export const UMBRAL_REBOTE_ALTO = 0.05;
+export const UMBRAL_REBOTE_ALTO = 0.2;
 
 export const tasaDeRebote = (rebotados: unknown, mensajes: unknown): number | null => {
   const r = aNumero(rebotados);
